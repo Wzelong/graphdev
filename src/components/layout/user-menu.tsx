@@ -15,9 +15,10 @@ import {
 
 interface UserMenuProps {
   user: { id: string; username: string }
+  workspaceSlug: string
 }
 
-export function UserMenu({ user }: UserMenuProps) {
+export function UserMenu({ user, workspaceSlug }: UserMenuProps) {
   const mounted = useSyncExternalStore(() => () => {}, () => true, () => false)
   const router = useRouter()
 
@@ -49,7 +50,7 @@ export function UserMenu({ user }: UserMenuProps) {
           {user.username}
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem className="cursor-pointer" onClick={() => router.push("/settings")}>
+        <DropdownMenuItem className="cursor-pointer" onClick={() => router.push(`/${workspaceSlug}/settings`)}>
           <Settings className="h-4 w-4" />
           Settings
         </DropdownMenuItem>

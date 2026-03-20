@@ -34,7 +34,7 @@ export default function SignUpPage() {
         return
       }
 
-      router.push("/dashboard")
+      router.push("/new-workspace")
       router.refresh()
     } catch {
       toast.error("Network error")

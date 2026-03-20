@@ -6,16 +6,18 @@ import { useTheme } from "next-themes"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import { cn } from "@/lib/utils"
-import { navItems } from "./nav-config"
+import { getNavItems } from "./nav-config"
 
 interface MobileMenuProps {
   onClose: () => void
+  workspaceSlug: string
 }
 
-export function MobileMenu({ onClose }: MobileMenuProps) {
+export function MobileMenu({ onClose, workspaceSlug }: MobileMenuProps) {
   const { setTheme, theme, resolvedTheme } = useTheme()
   const router = useRouter()
   const pathname = usePathname()
+  const navItems = getNavItems(workspaceSlug)
 
   const toggleTheme = () => {
     const currentTheme = theme === "system" ? resolvedTheme : theme
@@ -69,7 +71,7 @@ export function MobileMenu({ onClose }: MobileMenuProps) {
       <Button
         variant="ghost"
         size="icon"
-        onClick={() => handleNavigate("/settings")}
+        onClick={() => handleNavigate(`/${workspaceSlug}/settings`)}
         className="cursor-pointer h-9 w-9"
       >
         <Settings className="h-5 w-5" />

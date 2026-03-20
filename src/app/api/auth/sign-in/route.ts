@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { signInUser } from "@/features/auth/mutations"
+import { getDefaultWorkspace } from "@/features/workspace/queries"
 
 export async function POST(request: Request) {
   try {
@@ -25,7 +26,12 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Invalid username or password" }, { status: 401 })
     }
 
-    return NextResponse.json({ user })
+    const workspace = await getDefaultWorkspace(user.id)
+    return NextResponse.json({
+      user,
+      hasWorkspace: !!workspace,
+      workspaceSlug: workspace?.slug ?? null,
+    })
   } catch (error) {
     console.error("Sign in error:", error)
     return NextResponse.json({ error: "Sign in failed" }, { status: 500 })

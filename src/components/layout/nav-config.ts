@@ -6,9 +6,12 @@ export interface NavItem {
   label: string
 }
 
-export const navItems: NavItem[] = [
-  { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
-  { href: "/inbox", icon: Inbox, label: "Inbox" },
-  { href: "/projects", icon: FolderKanban, label: "Projects" },
-  { href: "/settings", icon: Settings, label: "Settings" },
-]
+export function getNavItems(workspaceSlug: string): NavItem[] {
+  const base = `/${workspaceSlug}`
+  return [
+    { href: `${base}/dashboard`, icon: LayoutDashboard, label: "Dashboard" },
+    { href: `${base}/inbox`, icon: Inbox, label: "Inbox" },
+    { href: `${base}/projects`, icon: FolderKanban, label: "Projects" },
+    { href: `${base}/settings`, icon: Settings, label: "Settings" },
+  ]
+}

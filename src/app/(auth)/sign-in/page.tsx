@@ -34,7 +34,7 @@ export default function SignInPage() {
         return
       }
 
-      router.push("/dashboard")
+      router.push(data.workspaceSlug ? `/${data.workspaceSlug}/dashboard` : "/new-workspace")
       router.refresh()
     } catch {
       toast.error("Network error")

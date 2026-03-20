@@ -10,10 +10,15 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
-import { navItems } from "./nav-config"
+import { getNavItems } from "./nav-config"
 
-export function AppSidebar() {
+interface AppSidebarProps {
+  workspaceSlug: string
+}
+
+export function AppSidebar({ workspaceSlug }: AppSidebarProps) {
   const pathname = usePathname()
+  const navItems = getNavItems(workspaceSlug)
 
   return (
     <TooltipProvider>
