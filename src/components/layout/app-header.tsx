@@ -1,0 +1,65 @@
+"use client"
+
+import { useState } from "react"
+import Link from "next/link"
+import { Menu, X } from "lucide-react"
+import { Logo } from "@/components/logo"
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { Button } from "@/components/ui/button"
+import { ThemeToggle } from "./theme-toggle"
+import { MobileMenu } from "./mobile-menu"
+
+export function AppHeader() {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+
+  return (
+    <header className="fixed top-0 left-0 right-0 h-11 md:h-12 lg:h-[54px] border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 flex items-center z-50">
+      <div className="w-11 md:w-10 lg:w-11 flex items-center justify-center">
+        <Link href="/dashboard">
+          <Logo
+            width={28}
+            height={28}
+            className="cursor-pointer w-[18px] h-[18px] md:w-5 md:h-5 lg:w-[28px] lg:h-[28px]"
+          />
+        </Link>
+      </div>
+      <div className="flex-1" />
+
+      {/* Desktop: theme toggle + avatar icon */}
+      <div className="hidden md:flex items-center gap-1.5 md:gap-2 pr-2 md:pr-3 lg:pr-2">
+        <ThemeToggle />
+        <Avatar className="h-6 w-6">
+          <AvatarFallback className="text-[10px]">U</AvatarFallback>
+        </Avatar>
+      </div>
+
+      {/* Mobile: hamburger menu */}
+      <div className="md:hidden flex items-center justify-center w-11">
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => setMobileMenuOpen((open) => !open)}
+          className="cursor-pointer h-6 w-6"
+        >
+          {mobileMenuOpen ? (
+            <X className="h-3.5 w-3.5" />
+          ) : (
+            <Menu className="h-3.5 w-3.5" />
+          )}
+        </Button>
+      </div>
+
+      {mobileMenuOpen && (
+        <>
+          <div
+            className="md:hidden fixed top-11 left-0 right-0 bottom-0 bg-background/80 backdrop-blur-sm z-[60]"
+            onClick={() => setMobileMenuOpen(false)}
+          />
+          <div className="md:hidden fixed top-11 right-0 w-11 bg-background border-l border-b rounded-bl-md shadow-lg z-[60] animate-in slide-in-from-top-2 duration-200">
+            <MobileMenu onClose={() => setMobileMenuOpen(false)} />
+          </div>
+        </>
+      )}
+    </header>
+  )
+}

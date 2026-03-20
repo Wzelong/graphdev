@@ -1,36 +1,119 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Pulse
 
-## Getting Started
+Pulse is a clean, modern team workspace app built as the primary testing repository for GraphDev.
 
-First, run the development server:
+It is designed to be a realistic full-stack Next.js application with clear feature boundaries across authentication, workspaces, projects, tasks, comments, notifications, dashboard insights, search, and settings. The repository is intentionally structured and developed through incremental commits so its architecture can be parsed, embedded, clustered, and visualized over time.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Purpose
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Pulse is not just a demo UI. It is a deliberately designed application used to showcase:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- how a codebase evolves through commit history
+- how GraphDev builds structural graphs from source code
+- how graph-aware agents can reason about architectural changes
+- how pull requests can be analyzed beyond raw diffs
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Product concept
 
-## Learn More
+Pulse is a lightweight team workspace for managing:
 
-To learn more about Next.js, take a look at the following resources:
+- projects
+- tasks
+- comments
+- notifications
+- dashboard summaries
+- search
+- user and workspace settings
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The product direction is inspired by modern internal tools and productivity software, but intentionally scoped to stay focused, understandable, and structurally clean.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Tech stack
 
-## Deploy on Vercel
+- Next.js (App Router)
+- TypeScript
+- Tailwind CSS
+- shadcn/ui
+- Lucide Icons
+- Drizzle ORM
+- SQLite
+- Zod
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Design principles
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+This repository follows a few strict principles:
+
+1. Incremental structure  
+   New folders and modules are introduced only when the corresponding feature becomes real.
+
+2. Clear feature boundaries  
+   The codebase is organized so core product domains can form clean architectural clusters.
+
+3. Realistic but scoped  
+   Pulse should feel like a believable SaaS app without unnecessary complexity.
+
+4. Graph-friendly evolution  
+   The commit history is intentionally designed so system growth is visually and structurally meaningful.
+
+## Planned feature map
+
+- App shell and design system
+- Authentication and current user flow
+- Workspaces and member roles
+- Project management
+- Task management and assignee workflow
+- Task comments and activity log
+- Notifications inbox
+- Dashboard insights
+- Global search
+- User settings and notification preferences
+
+## Commit-driven development story
+
+Pulse is developed in staged commits so GraphDev can analyze how the system changes over time.
+
+Planned mainline progression:
+
+1. initialize app shell and design system
+2. add authentication and current user flow
+3. add workspaces and member roles
+4. add project management
+5. add task management and assignee workflow
+6. add task comments and activity log
+7. add notifications inbox and unread state
+8. add dashboard insights and summary queries
+9. add global search across projects and tasks
+10. add user settings and notification preferences
+
+Planned demo PR:
+
+- add task due reminders and dashboard risk signals
+
+This PR is intentionally designed to touch multiple system areas so GraphDev can demonstrate graph-aware impact analysis.
+
+## Repository role in GraphDev
+
+Pulse is the subject repository.
+
+GraphDev is the external system that:
+
+- ingests this repository
+- parses code entities
+- generates descriptions
+- creates embeddings
+- clusters related code
+- computes graph layouts
+- analyzes commit history
+- reasons about pull request impact
+
+In other words:
+
+- Pulse = the application being analyzed
+- GraphDev = the engine that understands it
+
+## Status
+
+This repository is being built incrementally for GraphDev demos and hackathon evaluation.
+
+## License
+
+TBD
