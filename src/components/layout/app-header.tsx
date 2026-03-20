@@ -4,12 +4,16 @@ import { useState } from "react"
 import Link from "next/link"
 import { Menu, X } from "lucide-react"
 import { Logo } from "@/components/logo"
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { ThemeToggle } from "./theme-toggle"
 import { MobileMenu } from "./mobile-menu"
+import { UserMenu } from "./user-menu"
 
-export function AppHeader() {
+interface AppHeaderProps {
+  user: { id: string; username: string }
+}
+
+export function AppHeader({ user }: AppHeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   return (
@@ -25,12 +29,10 @@ export function AppHeader() {
       </div>
       <div className="flex-1" />
 
-      {/* Desktop: theme toggle + avatar icon */}
+      {/* Desktop: theme toggle + user menu */}
       <div className="hidden md:flex items-center gap-1.5 md:gap-2 pr-2 md:pr-3 lg:pr-2">
         <ThemeToggle />
-        <Avatar className="h-6 w-6">
-          <AvatarFallback className="text-[10px]">U</AvatarFallback>
-        </Avatar>
+        <UserMenu user={user} />
       </div>
 
       {/* Mobile: hamburger menu */}

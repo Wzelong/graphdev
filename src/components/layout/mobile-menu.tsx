@@ -1,7 +1,7 @@
 "use client"
 
 import { useRouter, usePathname } from "next/navigation"
-import { Moon, Sun, Settings } from "lucide-react"
+import { Moon, Sun, Settings, LogOut } from "lucide-react"
 import { useTheme } from "next-themes"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
@@ -25,6 +25,12 @@ export function MobileMenu({ onClose }: MobileMenuProps) {
   const handleNavigate = (path: string) => {
     onClose()
     router.push(path)
+  }
+
+  const handleLogout = async () => {
+    await fetch("/api/auth/logout", { method: "POST" })
+    onClose()
+    router.push("/")
   }
 
   return (
@@ -67,6 +73,14 @@ export function MobileMenu({ onClose }: MobileMenuProps) {
         className="cursor-pointer h-9 w-9"
       >
         <Settings className="h-5 w-5" />
+      </Button>
+      <Button
+        variant="ghost"
+        size="icon"
+        onClick={handleLogout}
+        className="cursor-pointer h-9 w-9"
+      >
+        <LogOut className="h-5 w-5" />
       </Button>
     </div>
   )

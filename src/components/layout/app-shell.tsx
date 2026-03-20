@@ -2,10 +2,15 @@ import { AppHeader } from "./app-header"
 import { AppSidebar } from "./app-sidebar"
 import { MainContent } from "./main-content"
 
-export function AppShell({ children }: { children: React.ReactNode }) {
+interface AppShellProps {
+  user: { id: string; username: string }
+  children: React.ReactNode
+}
+
+export function AppShell({ user, children }: AppShellProps) {
   return (
     <>
-      <AppHeader />
+      <AppHeader user={user} />
       <AppSidebar />
       <MainContent>{children}</MainContent>
     </>
