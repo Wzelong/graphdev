@@ -6,6 +6,7 @@ import { getTaskById } from "@/features/tasks/queries"
 import { moveTask } from "@/features/tasks/mutations"
 import { moveTaskSchema } from "@/features/tasks/schema"
 import { logEvent } from "@/features/activity/log-event"
+import { notifyTaskStatusChanged } from "@/features/notifications/notify"
 
 async function authorize(workspaceId: string) {
   const session = await getSession()
@@ -52,6 +53,16 @@ export async function PATCH(
         actorUserId: user.id,
         type: "task_status_changed",
         payload: { from: task.status, to: parsed.data.status, taskTitle: task.title },
+      })
+      await notifyTaskStatusChanged({
+        workspaceId: id,
+        projectId,
+        taskId,
+        taskTitle: task.title,
+        actorUserId: user.id,
+        assigneeUserId: task.assigneeUserId,
+        fromStatus: task.status,
+        toStatus: parsed.data.status,
       })
     }
 

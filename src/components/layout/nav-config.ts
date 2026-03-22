@@ -4,6 +4,7 @@ export interface NavItem {
   href: string
   icon: LucideIcon
   label: string
+  isPanel?: boolean
 }
 
 export function getNavItems(workspaceSlug: string): NavItem[] {
@@ -11,7 +12,7 @@ export function getNavItems(workspaceSlug: string): NavItem[] {
   return [
     { href: `${base}/dashboard`, icon: LayoutDashboard, label: "Dashboard" },
     { href: `${base}/projects`, icon: FolderKanban, label: "Projects" },
-    { href: `${base}/inbox`, icon: Inbox, label: "Inbox" },
+    { href: `${base}/inbox`, icon: Inbox, label: "Inbox", isPanel: true },
     { href: `${base}/settings`, icon: Settings, label: "Settings" },
   ]
 }

@@ -6,8 +6,9 @@ import * as projects from "./schema/projects"
 import * as tasks from "./schema/tasks"
 import * as comments from "./schema/comments"
 import * as activity from "./schema/activity"
+import * as notifications from "./schema/notifications"
 
 const sqlite = new Database("sqlite.db")
 sqlite.pragma("journal_mode = WAL")
 
-export const db = drizzle(sqlite, { schema: { ...users, ...workspaces, ...projects, ...tasks, ...comments, ...activity } })
+export const db = drizzle(sqlite, { schema: { ...users, ...workspaces, ...projects, ...tasks, ...comments, ...activity, ...notifications } })

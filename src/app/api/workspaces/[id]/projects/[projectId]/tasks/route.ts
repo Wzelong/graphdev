@@ -7,6 +7,7 @@ import { getTasksByProject, getTaskById, getMaxPosition } from "@/features/tasks
 import { createTask } from "@/features/tasks/mutations"
 import { createTaskSchema } from "@/features/tasks/schema"
 import { logEvent } from "@/features/activity/log-event"
+import { notifyTaskAssigned } from "@/features/notifications/notify"
 
 async function authorize(workspaceId: string) {
   const session = await getSession()
@@ -93,6 +94,17 @@ export async function POST(
       type: "task_created",
       payload: { taskTitle: title.trim() },
     })
+
+    if (assigneeUserId) {
+      await notifyTaskAssigned({
+        workspaceId: id,
+        projectId,
+        taskId,
+        taskTitle: title.trim(),
+        actorUserId: user.id,
+        assigneeUserId,
+      })
+    }
 
     return NextResponse.json({ task: created })
   } catch (error) {

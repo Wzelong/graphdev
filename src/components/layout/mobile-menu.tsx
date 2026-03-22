@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import { cn } from "@/lib/utils"
 import { getNavItems } from "./nav-config"
+import { useInbox } from "@/features/notifications/components/inbox-context"
 
 interface MobileMenuProps {
   onClose: () => void
@@ -18,6 +19,7 @@ export function MobileMenu({ onClose, workspaceSlug }: MobileMenuProps) {
   const router = useRouter()
   const pathname = usePathname()
   const navItems = getNavItems(workspaceSlug)
+  const { toggle: toggleInbox, unreadCount } = useInbox()
 
   const toggleTheme = () => {
     const currentTheme = theme === "system" ? resolvedTheme : theme
@@ -40,6 +42,29 @@ export function MobileMenu({ onClose, workspaceSlug }: MobileMenuProps) {
       {navItems.map((item) => {
         const Icon = item.icon
         const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`)
+
+        if (item.isPanel) {
+          return (
+            <Button
+              key={item.href}
+              variant="ghost"
+              size="icon"
+              onClick={() => {
+                onClose()
+                toggleInbox()
+              }}
+              className="cursor-pointer h-9 w-9 relative"
+            >
+              <Icon className="h-5 w-5" />
+              {unreadCount > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 h-3.5 min-w-3.5 rounded-full bg-brand text-[10px] font-medium text-white flex items-center justify-center px-1">
+                  {unreadCount > 9 ? "9+" : unreadCount}
+                </span>
+              )}
+            </Button>
+          )
+        }
+
         return (
           <Button
             key={item.href}

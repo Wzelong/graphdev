@@ -6,6 +6,7 @@ import { getTaskById } from "@/features/tasks/queries"
 import { getCommentsByTask, getCommentById } from "@/features/comments/queries"
 import { createComment } from "@/features/comments/mutations"
 import { createCommentSchema } from "@/features/comments/schema"
+import { notifyTaskCommented } from "@/features/notifications/notify"
 
 async function authorize(workspaceId: string) {
   const session = await getSession()
@@ -68,6 +69,17 @@ export async function POST(
 
     const commentId = await createComment(taskId, id, user.id, parsed.data.body.trim())
     const comment = await getCommentById(commentId)
+
+    await notifyTaskCommented({
+      workspaceId: id,
+      projectId,
+      taskId,
+      taskTitle: task.title,
+      actorUserId: user.id,
+      assigneeUserId: task.assigneeUserId,
+      commentPreview: parsed.data.body.trim(),
+    })
+
     return NextResponse.json({ comment })
   } catch (error) {
     console.error("Create comment error:", error)

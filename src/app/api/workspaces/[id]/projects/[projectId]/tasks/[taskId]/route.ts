@@ -6,6 +6,7 @@ import { getTaskById } from "@/features/tasks/queries"
 import { updateTask, deleteTask } from "@/features/tasks/mutations"
 import { updateTaskSchema } from "@/features/tasks/schema"
 import { logEvent } from "@/features/activity/log-event"
+import { notifyTaskAssigned, notifyTaskStatusChanged } from "@/features/notifications/notify"
 
 async function authorize(workspaceId: string) {
   const session = await getSession()
@@ -60,6 +61,16 @@ export async function PATCH(
         type: "task_status_changed",
         payload: { from: task.status, to: parsed.data.status, taskTitle: task.title },
       })
+      await notifyTaskStatusChanged({
+        workspaceId: id,
+        projectId,
+        taskId,
+        taskTitle: task.title,
+        actorUserId: user.id,
+        assigneeUserId: task.assigneeUserId,
+        fromStatus: task.status,
+        toStatus: parsed.data.status,
+      })
     }
 
     if (parsed.data.assigneeUserId !== undefined && parsed.data.assigneeUserId !== task.assigneeUserId) {
@@ -71,6 +82,16 @@ export async function PATCH(
         type: "task_assignee_changed",
         payload: { fromUserId: task.assigneeUserId, toUserId: parsed.data.assigneeUserId, taskTitle: task.title },
       })
+      if (parsed.data.assigneeUserId) {
+        await notifyTaskAssigned({
+          workspaceId: id,
+          projectId,
+          taskId,
+          taskTitle: task.title,
+          actorUserId: user.id,
+          assigneeUserId: parsed.data.assigneeUserId,
+        })
+      }
     }
 
     const updated = await getTaskById(taskId)
