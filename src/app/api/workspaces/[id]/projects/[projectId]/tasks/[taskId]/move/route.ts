@@ -5,6 +5,7 @@ import { getWorkspaceMember } from "@/features/workspace/queries"
 import { getTaskById } from "@/features/tasks/queries"
 import { moveTask } from "@/features/tasks/mutations"
 import { moveTaskSchema } from "@/features/tasks/schema"
+import { logEvent } from "@/features/activity/log-event"
 
 async function authorize(workspaceId: string) {
   const session = await getSession()
@@ -42,6 +43,17 @@ export async function PATCH(
     }
 
     await moveTask(taskId, parsed.data.status, parsed.data.position)
+
+    if (parsed.data.status !== task.status) {
+      await logEvent({
+        workspaceId: id,
+        projectId,
+        taskId,
+        actorUserId: user.id,
+        type: "task_status_changed",
+        payload: { from: task.status, to: parsed.data.status, taskTitle: task.title },
+      })
+    }
 
     const updated = await getTaskById(taskId)
     return NextResponse.json({ task: updated })

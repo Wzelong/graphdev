@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation"
+import { getSession } from "@/features/auth/session"
 import { getWorkspaceBySlug, getWorkspaceMembers } from "@/features/workspace/queries"
 import { getProjectBySlug } from "@/features/projects/queries"
 import { getTasksByProject } from "@/features/tasks/queries"
@@ -13,6 +14,9 @@ export default async function ProjectDetailPage({
   params: Promise<{ workspace: string; slug: string }>
 }) {
   const { workspace: workspaceSlug, slug } = await params
+  const session = await getSession()
+  if (!session) notFound()
+
   const workspace = await getWorkspaceBySlug(workspaceSlug)
   if (!workspace) notFound()
 
@@ -64,6 +68,7 @@ export default async function ProjectDetailPage({
       <TaskBoard
         projectId={project.id}
         workspaceId={workspace.id}
+        currentUserId={session.sub}
         initialTasks={tasks}
         members={members}
         readonly={project.status === "archived"}

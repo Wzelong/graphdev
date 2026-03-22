@@ -22,6 +22,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { ProjectFormDialog } from "./project-form-dialog"
+import { formatRelativeTime } from "@/lib/format-relative-time"
 import { statusConfig } from "../project-status"
 import { iconConfig } from "../project-icon"
 import type { ProjectInfo, ProjectStatus, ProjectIcon } from "../types"
@@ -104,7 +105,7 @@ export function ProjectList({ projects, taskCounts, workspaceId, workspaceSlug }
                   <Icon className="h-4 w-4 text-muted-foreground shrink-0" />
                   <span className="text-sm font-medium truncate">{project.name}</span>
                 </div>
-                <span className="text-[11px] text-muted-foreground shrink-0 tabular-nums">
+                <span className="text-[11px] text-muted-foreground shrink-0 tabular-nums" suppressHydrationWarning>
                   {total > 0 && <>{done}/{total} &middot; </>}{formatRelativeTime(project.updatedAt)}
                 </span>
               </div>
@@ -212,22 +213,3 @@ function ProjectDescription({ text }: { text: string }) {
   )
 }
 
-function formatRelativeTime(date: Date): string {
-  const now = new Date()
-  const diff = now.getTime() - date.getTime()
-  const seconds = Math.floor(diff / 1000)
-  const minutes = Math.floor(seconds / 60)
-  const hours = Math.floor(minutes / 60)
-  const days = Math.floor(hours / 24)
-  const weeks = Math.floor(days / 7)
-  const months = Math.floor(days / 30)
-  const years = Math.floor(days / 365)
-
-  if (seconds < 60) return `${seconds}s`
-  if (minutes < 60) return `${minutes}m`
-  if (hours < 24) return `${hours}h`
-  if (days < 7) return `${days}d`
-  if (weeks < 5) return `${weeks}w`
-  if (months < 12) return `${months}mo`
-  return `${years}y`
-}

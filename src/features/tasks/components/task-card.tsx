@@ -5,6 +5,7 @@ import { useSortable } from "@dnd-kit/sortable"
 import { CSS } from "@dnd-kit/utilities"
 import { ChevronDown } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
+import { formatRelativeTime } from "@/lib/format-relative-time"
 import { taskPriorityConfig } from "../task-priority"
 import type { TaskInfo } from "../types"
 
@@ -13,26 +14,6 @@ interface TaskCardProps {
   isOverlay?: boolean
   readonly?: boolean
   onClick?: () => void
-}
-
-function formatRelativeTime(date: Date): string {
-  const now = new Date()
-  const diff = now.getTime() - new Date(date).getTime()
-  const seconds = Math.floor(diff / 1000)
-  const minutes = Math.floor(seconds / 60)
-  const hours = Math.floor(minutes / 60)
-  const days = Math.floor(hours / 24)
-  const weeks = Math.floor(days / 7)
-  const months = Math.floor(days / 30)
-  const years = Math.floor(days / 365)
-
-  if (seconds < 60) return `${seconds}s`
-  if (minutes < 60) return `${minutes}m`
-  if (hours < 24) return `${hours}h`
-  if (days < 7) return `${days}d`
-  if (weeks < 5) return `${weeks}w`
-  if (months < 12) return `${months}mo`
-  return `${years}y`
 }
 
 export function TaskCard({ task, isOverlay, readonly, onClick }: TaskCardProps) {
@@ -76,7 +57,7 @@ export function TaskCard({ task, isOverlay, readonly, onClick }: TaskCardProps) 
       {/* Top row: title + timestamp */}
       <div className="flex items-start justify-between gap-2">
         <p className="text-sm font-medium leading-snug line-clamp-2 flex-1">{task.title}</p>
-        <span className="text-[11px] text-muted-foreground tabular-nums shrink-0 mt-0.5">
+        <span className="text-[11px] text-muted-foreground tabular-nums shrink-0 mt-0.5" suppressHydrationWarning>
           {formatRelativeTime(task.updatedAt)}
         </span>
       </div>

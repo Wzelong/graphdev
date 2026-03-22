@@ -6,6 +6,7 @@ import { getProjectById } from "@/features/projects/queries"
 import { getTasksByProject, getTaskById, getMaxPosition } from "@/features/tasks/queries"
 import { createTask } from "@/features/tasks/mutations"
 import { createTaskSchema } from "@/features/tasks/schema"
+import { logEvent } from "@/features/activity/log-event"
 
 async function authorize(workspaceId: string) {
   const session = await getSession()
@@ -83,6 +84,16 @@ export async function POST(
     )
 
     const created = await getTaskById(taskId)
+
+    await logEvent({
+      workspaceId: id,
+      projectId,
+      taskId,
+      actorUserId: user.id,
+      type: "task_created",
+      payload: { taskTitle: title.trim() },
+    })
+
     return NextResponse.json({ task: created })
   } catch (error) {
     console.error("Create task error:", error)

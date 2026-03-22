@@ -31,7 +31,7 @@ export function AppHeader({ user, workspace, workspaces }: AppHeaderProps) {
         </Link>
       </div>
 
-      <div className="hidden md:flex items-center gap-1">
+      <div className="flex items-center gap-1">
         <span className="text-muted-foreground/40 text-lg font-light select-none">/</span>
         <WorkspaceSwitcher workspace={workspace} workspaces={workspaces} />
       </div>

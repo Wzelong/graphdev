@@ -5,6 +5,7 @@ import { getWorkspaceMember } from "@/features/workspace/queries"
 import { getTaskById } from "@/features/tasks/queries"
 import { updateTask, deleteTask } from "@/features/tasks/mutations"
 import { updateTaskSchema } from "@/features/tasks/schema"
+import { logEvent } from "@/features/activity/log-event"
 
 async function authorize(workspaceId: string) {
   const session = await getSession()
@@ -49,6 +50,28 @@ export async function PATCH(
     if (parsed.data.status !== undefined) updates.status = parsed.data.status
 
     await updateTask(taskId, updates)
+
+    if (parsed.data.status !== undefined && parsed.data.status !== task.status) {
+      await logEvent({
+        workspaceId: id,
+        projectId,
+        taskId,
+        actorUserId: user.id,
+        type: "task_status_changed",
+        payload: { from: task.status, to: parsed.data.status, taskTitle: task.title },
+      })
+    }
+
+    if (parsed.data.assigneeUserId !== undefined && parsed.data.assigneeUserId !== task.assigneeUserId) {
+      await logEvent({
+        workspaceId: id,
+        projectId,
+        taskId,
+        actorUserId: user.id,
+        type: "task_assignee_changed",
+        payload: { fromUserId: task.assigneeUserId, toUserId: parsed.data.assigneeUserId, taskTitle: task.title },
+      })
+    }
 
     const updated = await getTaskById(taskId)
     return NextResponse.json({ task: updated })
