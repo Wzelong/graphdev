@@ -38,6 +38,7 @@ export function AppSidebar({ workspaceSlug }: AppSidebarProps) {
                   <Button
                     variant="ghost"
                     size="icon"
+                    data-inbox-toggle
                     onClick={toggle}
                     className={cn(
                       "cursor-pointer h-7 w-7 md:h-7 md:w-7 lg:h-7 lg:w-7 relative",

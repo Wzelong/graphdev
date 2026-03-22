@@ -67,7 +67,9 @@ export function InboxPanel({ workspaceId, workspaceSlug }: InboxPanelProps) {
   useEffect(() => {
     if (!isOpen) return
     const handleClick = (e: MouseEvent) => {
-      if (panelRef.current && !panelRef.current.contains(e.target as Node)) {
+      const target = e.target as HTMLElement
+      if (target.closest("[data-inbox-toggle]")) return
+      if (panelRef.current && !panelRef.current.contains(target)) {
         close()
       }
     }

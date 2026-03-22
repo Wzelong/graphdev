@@ -1,6 +1,5 @@
 import { requireAuth } from "@/lib/auth/guard"
 import { getWorkspaceBySlug, getWorkspaceMembers, getWorkspaceMember } from "@/features/workspace/queries"
-import { PageContainer } from "@/components/shared/page-container"
 import { WorkspaceGeneralSection } from "./workspace-general-section"
 import { WorkspaceMembersSection } from "./workspace-members-section"
 import { WorkspaceDangerSection } from "./workspace-danger-section"
@@ -21,7 +20,7 @@ export default async function SettingsPage({
   const isOwner = currentMember?.role === "owner"
 
   return (
-    <PageContainer>
+    <div className="px-4 py-4 md:px-[20px] md:py-[20px] lg:px-[20px] max-w-2xl">
       <div className="space-y-12">
         <WorkspaceGeneralSection
           workspace={{ id: workspace.id, name: workspace.name, slug: workspace.slug }}
@@ -39,6 +38,6 @@ export default async function SettingsPage({
           />
         )}
       </div>
-    </PageContainer>
+    </div>
   )
 }
