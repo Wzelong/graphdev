@@ -4,6 +4,7 @@ export interface CommentInfo {
   workspaceId: string
   authorUserId: string
   authorUsername: string
+  authorDisplayName: string | null
   body: string
   createdAt: Date
   updatedAt: Date

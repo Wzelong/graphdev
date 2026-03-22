@@ -44,7 +44,7 @@ export function WorkspaceDangerSection({ workspace }: WorkspaceDangerSectionProp
       <div className="mt-5 rounded-lg border border-error-border">
         <div className="flex items-center justify-between p-4">
           <div>
-            <p className="text-sm font-medium">Delete this workspace</p>
+            <p className="text-xs font-medium">Delete this workspace</p>
             <p className="text-xs text-muted-foreground mt-0.5">
               Once you delete a workspace, there is no going back.
             </p>

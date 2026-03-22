@@ -1,13 +1,14 @@
 "use client"
 
 import { useRouter, usePathname } from "next/navigation"
-import { Moon, Sun, Settings, LogOut } from "lucide-react"
+import { Moon, Sun, Search, UserRoundPen, LogOut } from "lucide-react"
 import { useTheme } from "next-themes"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import { cn } from "@/lib/utils"
 import { getNavItems } from "./nav-config"
 import { useInbox } from "@/features/notifications/components/inbox-context"
+import { useSearch } from "@/features/search/components/search-context"
 
 interface MobileMenuProps {
   onClose: () => void
@@ -20,6 +21,7 @@ export function MobileMenu({ onClose, workspaceSlug }: MobileMenuProps) {
   const pathname = usePathname()
   const navItems = getNavItems(workspaceSlug)
   const { toggle: toggleInbox, unreadCount } = useInbox()
+  const { setOpen: setSearchOpen } = useSearch()
 
   const toggleTheme = () => {
     const currentTheme = theme === "system" ? resolvedTheme : theme
@@ -81,6 +83,17 @@ export function MobileMenu({ onClose, workspaceSlug }: MobileMenuProps) {
           </Button>
         )
       })}
+      <Button
+        variant="ghost"
+        size="icon"
+        onClick={() => {
+          onClose()
+          setSearchOpen(true)
+        }}
+        className="cursor-pointer h-9 w-9"
+      >
+        <Search className="h-5 w-5" />
+      </Button>
       <Separator className="my-1 w-6" />
       <Button
         variant="ghost"
@@ -97,10 +110,10 @@ export function MobileMenu({ onClose, workspaceSlug }: MobileMenuProps) {
       <Button
         variant="ghost"
         size="icon"
-        onClick={() => handleNavigate(`/${workspaceSlug}/settings`)}
+        onClick={() => handleNavigate(`/${workspaceSlug}/account`)}
         className="cursor-pointer h-9 w-9"
       >
-        <Settings className="h-5 w-5" />
+        <UserRoundPen className="h-5 w-5" />
       </Button>
       <Button
         variant="ghost"

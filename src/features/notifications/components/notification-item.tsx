@@ -22,7 +22,7 @@ export function NotificationItem({ notification, workspaceSlug, onRead }: Notifi
   }
 
   const title = (notification.payload.taskTitle as string) || "a task"
-  const actor = notification.actorUsername
+  const actor = notification.actorDisplayName || notification.actorUsername
 
   return (
     <button

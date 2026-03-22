@@ -12,7 +12,7 @@ import { WorkspaceSwitcher } from "./workspace-switcher"
 import { useSearch } from "@/features/search/components/search-context"
 
 interface AppHeaderProps {
-  user: { id: string; username: string }
+  user: { id: string; username: string; displayName?: string | null }
   workspace: { id: string; name: string; slug: string }
   workspaces: { id: string; name: string; slug: string }[]
 }
@@ -46,7 +46,7 @@ export function AppHeader({ user, workspace, workspaces }: AppHeaderProps) {
           variant="ghost"
           size="sm"
           onClick={() => setSearchOpen(true)}
-          className="cursor-pointer flex items-center gap-2 text-muted-foreground text-xs h-7 px-2"
+          className="cursor-pointer flex items-center gap-2 text-xs h-7 px-2"
         >
           <Search className="h-3.5 w-3.5" />
           <kbd className="pointer-events-none text-[10px] font-medium text-muted-foreground/60 border rounded px-1 py-0.5">
@@ -57,17 +57,7 @@ export function AppHeader({ user, workspace, workspaces }: AppHeaderProps) {
         <UserMenu user={user} workspaceSlug={workspace.slug} />
       </div>
 
-      {/* Mobile: search + hamburger menu */}
-      <div className="md:hidden flex items-center gap-0.5 pr-1">
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={() => setSearchOpen(true)}
-          className="cursor-pointer h-6 w-6"
-        >
-          <Search className="h-3.5 w-3.5" />
-        </Button>
-      </div>
+      {/* Mobile: hamburger menu */}
       <div className="md:hidden flex items-center justify-center w-11">
         <Button
           variant="ghost"

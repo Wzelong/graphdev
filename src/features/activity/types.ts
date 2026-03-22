@@ -12,6 +12,7 @@ export interface ActivityEventInfo {
   taskId: string | null
   actorUserId: string
   actorUsername: string
+  actorDisplayName: string | null
   type: ActivityType
   payload: Record<string, unknown>
   createdAt: Date

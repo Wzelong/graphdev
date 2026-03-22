@@ -1,6 +1,5 @@
 "use client"
 
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import {
   Select,
   SelectContent,
@@ -32,14 +31,7 @@ export function TaskAssigneeSelect({
         <SelectItem value="__unassigned">Unassigned</SelectItem>
         {members.map((m) => (
           <SelectItem key={m.userId} value={m.userId}>
-            <span className="inline-flex items-center gap-2">
-              <Avatar className="h-4 w-4">
-                <AvatarFallback className="text-[8px]">
-                  {m.username[0].toUpperCase()}
-                </AvatarFallback>
-              </Avatar>
-              {m.username}
-            </span>
+            {m.displayName || m.username}
           </SelectItem>
         ))}
       </SelectContent>

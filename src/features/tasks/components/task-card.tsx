@@ -95,7 +95,7 @@ export function TaskCard({ task, isOverlay, readonly, onClick }: TaskCardProps) 
         </Badge>
         {task.assigneeUsername && (
           <span className="text-xs text-muted-foreground truncate max-w-[120px]">
-            {task.assigneeUsername}
+            {task.assigneeDisplayName || task.assigneeUsername}
           </span>
         )}
       </div>

@@ -51,6 +51,7 @@ export default async function ProjectDetailPage({
     priority: t.priority,
     assigneeUserId: t.assigneeUserId,
     assigneeUsername: t.assigneeUsername,
+    assigneeDisplayName: t.assigneeDisplayName,
     position: t.position,
     createdBy: t.createdBy,
     createdAt: t.createdAt,

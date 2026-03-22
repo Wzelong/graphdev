@@ -17,6 +17,7 @@ export async function getNotificationsByUser(
       recipientUserId: notifications.recipientUserId,
       actorUserId: notifications.actorUserId,
       actorUsername: users.username,
+      actorDisplayName: users.displayName,
       type: notifications.type,
       projectId: notifications.projectId,
       projectSlug: projects.slug,
@@ -40,6 +41,7 @@ export async function getNotificationsByUser(
   return rows.map((r) => ({
     ...r,
     actorUsername: r.actorUsername ?? "Unknown",
+    actorDisplayName: r.actorDisplayName ?? null,
     projectSlug: r.projectSlug ?? "",
     type: r.type as NotificationType,
     payload: JSON.parse(r.payload as string),

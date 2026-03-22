@@ -19,6 +19,7 @@ export async function getWorkspaceMembers(workspaceId: string): Promise<Workspac
       id: workspaceMembers.id,
       userId: workspaceMembers.userId,
       username: users.username,
+      displayName: users.displayName,
       role: workspaceMembers.role,
       joinedAt: workspaceMembers.joinedAt,
     })
@@ -31,6 +32,7 @@ export async function getWorkspaceMembers(workspaceId: string): Promise<Workspac
     id: r.id,
     userId: r.userId,
     username: r.username,
+    displayName: r.displayName ?? null,
     role: r.role as WorkspaceRole,
     joinedAt: r.joinedAt,
   }))
@@ -87,7 +89,7 @@ export async function searchUsersByUsername(query: string, excludeWorkspaceId: s
     .where(eq(workspaceMembers.workspaceId, excludeWorkspaceId))
 
   const results = await db
-    .select({ id: users.id, username: users.username })
+    .select({ id: users.id, username: users.username, displayName: users.displayName })
     .from(users)
     .where(and(
       like(users.username, `%${query}%`),

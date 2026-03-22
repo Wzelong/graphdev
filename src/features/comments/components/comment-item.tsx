@@ -111,7 +111,7 @@ export function CommentItem({
   return (
     <div className="group">
       <div className="flex items-center gap-2">
-        <span className="text-xs font-medium">{comment.authorUsername}</span>
+        <span className="text-xs font-medium">{comment.authorDisplayName || comment.authorUsername}</span>
         <span className="text-[11px] text-muted-foreground">
           {formatRelativeTime(new Date(comment.createdAt))}
           {edited && " (edited)"}

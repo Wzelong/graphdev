@@ -2,8 +2,8 @@
 
 import { useSyncExternalStore } from "react"
 import { useRouter } from "next/navigation"
-import { Settings, LogOut } from "lucide-react"
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { UserRound, UserRoundPen, LogOut } from "lucide-react"
+import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 
 interface UserMenuProps {
-  user: { id: string; username: string }
+  user: { id: string; username: string; displayName?: string | null }
   workspaceSlug: string
 }
 
@@ -28,31 +28,34 @@ export function UserMenu({ user, workspaceSlug }: UserMenuProps) {
     router.refresh()
   }
 
-  const avatar = (
-    <Avatar className="h-6 w-6">
-      <AvatarFallback className="text-[10px]">
-        {user.username[0].toUpperCase()}
-      </AvatarFallback>
-    </Avatar>
-  )
+  const label = user.displayName || user.username
 
   if (!mounted) {
-    return <div className="rounded-full">{avatar}</div>
+    return (
+      <Button variant="ghost" size="icon" className="cursor-pointer h-7 w-7">
+        <UserRound className="h-5 w-5 lg:h-7 lg:w-7" />
+      </Button>
+    )
   }
 
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
-        <button className="rounded-full cursor-pointer">{avatar}</button>
+        <Button variant="ghost" size="icon" className="cursor-pointer h-7 w-7">
+          <UserRound className="h-5 w-5 lg:h-7 lg:w-7" />
+        </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
-          {user.username}
+        <DropdownMenuLabel className="font-normal">
+          <p className="text-sm font-medium leading-none">{label}</p>
+          {user.displayName && (
+            <p className="text-xs text-muted-foreground mt-0.5">{user.username}</p>
+          )}
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem className="cursor-pointer" onClick={() => router.push(`/${workspaceSlug}/settings`)}>
-          <Settings className="h-4 w-4" />
-          Settings
+        <DropdownMenuItem className="cursor-pointer" onClick={() => router.push(`/${workspaceSlug}/account`)}>
+          <UserRoundPen className="h-4 w-4" />
+          Account
         </DropdownMenuItem>
         <DropdownMenuItem className="cursor-pointer" onClick={handleLogout}>
           <LogOut className="h-4 w-4" />

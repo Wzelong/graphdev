@@ -1,4 +1,5 @@
 import { createNotification } from "./mutations"
+import { getUserSettings } from "@/features/settings/queries"
 
 export async function notifyTaskAssigned(params: {
   workspaceId: string
@@ -9,6 +10,8 @@ export async function notifyTaskAssigned(params: {
   assigneeUserId: string
 }) {
   if (params.actorUserId === params.assigneeUserId) return
+  const settings = await getUserSettings(params.assigneeUserId)
+  if (!settings.notifyOnTaskAssigned) return
   try {
     await createNotification({
       workspaceId: params.workspaceId,
@@ -35,6 +38,8 @@ export async function notifyTaskCommented(params: {
 }) {
   if (!params.assigneeUserId) return
   if (params.actorUserId === params.assigneeUserId) return
+  const commentSettings = await getUserSettings(params.assigneeUserId)
+  if (!commentSettings.notifyOnTaskComment) return
   try {
     await createNotification({
       workspaceId: params.workspaceId,
@@ -65,6 +70,8 @@ export async function notifyTaskStatusChanged(params: {
 }) {
   if (!params.assigneeUserId) return
   if (params.actorUserId === params.assigneeUserId) return
+  const statusSettings = await getUserSettings(params.assigneeUserId)
+  if (!statusSettings.notifyOnTaskStatusChange) return
   try {
     await createNotification({
       workspaceId: params.workspaceId,

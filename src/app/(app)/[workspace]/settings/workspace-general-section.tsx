@@ -44,9 +44,9 @@ export function WorkspaceGeneralSection({ workspace, isOwner }: WorkspaceGeneral
 
   return (
     <div>
-      <h1 className="text-lg font-semibold tracking-tight">General</h1>
+      <h2 className="text-sm font-semibold tracking-tight">General</h2>
       <div className="mt-5 space-y-1.5">
-        <p className="text-sm font-medium">Workspace name</p>
+        <p className="text-xs font-medium">Workspace name</p>
         <div className="flex items-center gap-2">
           <Input
             value={name}

@@ -16,6 +16,7 @@ export interface WorkspaceActivityEvent {
   projectSlug: string
   taskId: string | null
   actorUsername: string
+  actorDisplayName: string | null
   type: string
   payload: Record<string, unknown>
   createdAt: Date

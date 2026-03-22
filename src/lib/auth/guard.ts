@@ -9,5 +9,5 @@ export async function requireAuth() {
   const user = await getUserById(session.sub)
   if (!user) redirect("/sign-in")
 
-  return { id: user.id, username: user.username }
+  return { id: user.id, username: user.username, displayName: user.displayName }
 }

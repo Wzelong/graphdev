@@ -10,6 +10,7 @@ export interface WorkspaceMemberInfo {
   id: string
   userId: string
   username: string
+  displayName: string | null
   role: WorkspaceRole
   joinedAt: Date
 }

@@ -21,7 +21,8 @@ export default async function SettingsPage({
 
   return (
     <div className="px-4 py-4 md:px-[20px] md:py-[20px] lg:px-[20px] max-w-2xl">
-      <div className="space-y-12">
+      <h1 className="text-lg font-semibold tracking-tight">Workspace Settings</h1>
+      <div className="mt-5 space-y-8">
         <WorkspaceGeneralSection
           workspace={{ id: workspace.id, name: workspace.name, slug: workspace.slug }}
           isOwner={isOwner}

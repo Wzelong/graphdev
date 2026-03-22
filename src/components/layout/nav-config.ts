@@ -13,6 +13,6 @@ export function getNavItems(workspaceSlug: string): NavItem[] {
     { href: `${base}/dashboard`, icon: LayoutDashboard, label: "Dashboard" },
     { href: `${base}/projects`, icon: FolderKanban, label: "Projects" },
     { href: `${base}/inbox`, icon: Inbox, label: "Inbox", isPanel: true },
-    { href: `${base}/settings`, icon: Settings, label: "Settings" },
+    { href: `${base}/settings`, icon: Settings, label: "Workspace settings" },
   ]
 }

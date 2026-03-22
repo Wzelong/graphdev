@@ -43,7 +43,7 @@ export async function POST(
     }
 
     const memberId = await addWorkspaceMember(id, user.id, "member")
-    return NextResponse.json({ member: { id: memberId, userId: user.id, username: user.username, role: "member" } })
+    return NextResponse.json({ member: { id: memberId, userId: user.id, username: user.username, displayName: user.displayName, role: "member" } })
   } catch (error) {
     console.error("Add member error:", error)
     return NextResponse.json({ error: "Failed to add member" }, { status: 500 })

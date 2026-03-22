@@ -6,7 +6,6 @@ import { Search, Trash2, Plus, X, Loader2 } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { RoleBadge } from "@/components/shared/role-badge"
 import type { WorkspaceMemberInfo } from "@/features/workspace/types"
 
@@ -27,7 +26,7 @@ export function WorkspaceMembersSection({
   const [memberList, setMemberList] = useState(initialMembers)
   const [showAddRow, setShowAddRow] = useState(false)
   const [searchQuery, setSearchQuery] = useState("")
-  const [searchResults, setSearchResults] = useState<{ id: string; username: string }[]>([])
+  const [searchResults, setSearchResults] = useState<{ id: string; username: string; displayName: string | null }[]>([])
   const [searching, setSearching] = useState(false)
   const [adding, setAdding] = useState(false)
   const [removingId, setRemovingId] = useState<string | null>(null)
@@ -85,6 +84,7 @@ export function WorkspaceMembersSection({
           id: data.member.id,
           userId: data.member.userId,
           username: data.member.username,
+          displayName: data.member.displayName ?? null,
           role: "member",
           joinedAt: new Date(),
         },
@@ -173,12 +173,7 @@ export function WorkspaceMembersSection({
                       onClick={() => !adding && handleAdd(user.username)}
                       className="flex items-center gap-2 px-3 py-2 cursor-pointer hover:bg-muted/50 transition-colors"
                     >
-                      <Avatar className="h-6 w-6">
-                        <AvatarFallback className="text-[10px]">
-                          {user.username[0].toUpperCase()}
-                        </AvatarFallback>
-                      </Avatar>
-                      <span className="text-sm">{user.username}</span>
+                      <span className="text-sm">{user.displayName || user.username}</span>
                     </div>
                   ))}
                 </div>
@@ -190,13 +185,8 @@ export function WorkspaceMembersSection({
           )}
           {memberList.map((member) => (
             <div key={member.id} className="flex items-center gap-3 px-4 py-3">
-              <Avatar className="h-8 w-8">
-                <AvatarFallback className="text-xs">
-                  {member.username[0].toUpperCase()}
-                </AvatarFallback>
-              </Avatar>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium truncate">{member.username}</p>
+                <p className="text-sm font-medium truncate">{member.displayName || member.username}</p>
               </div>
               {removingId === member.id ? (
                 <Loader2 className="h-3.5 w-3.5 text-muted-foreground animate-spin" />

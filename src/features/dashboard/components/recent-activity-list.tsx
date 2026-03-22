@@ -63,7 +63,7 @@ export function RecentActivityList({ events, workspaceSlug }: RecentActivityList
           >
             <div className="min-w-0 flex-1">
               <p className="text-sm leading-snug">
-                <span className="font-medium">{event.actorUsername}</span>{" "}
+                <span className="font-medium">{event.actorDisplayName || event.actorUsername}</span>{" "}
                 {describeEvent(event)}
               </p>
               <p className="text-xs text-muted-foreground">{event.projectName}</p>

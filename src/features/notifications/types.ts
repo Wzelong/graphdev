@@ -9,6 +9,7 @@ export interface NotificationInfo {
   recipientUserId: string
   actorUserId: string
   actorUsername: string
+  actorDisplayName: string | null
   type: NotificationType
   projectId: string
   projectSlug: string

@@ -12,6 +12,7 @@ export interface TaskInfo {
   priority: TaskPriority
   assigneeUserId: string | null
   assigneeUsername: string | null
+  assigneeDisplayName: string | null
   position: number
   createdBy: string
   createdAt: Date

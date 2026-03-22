@@ -7,7 +7,7 @@ import { SearchProvider } from "@/features/search/components/search-context"
 import { CommandSearch } from "@/features/search/components/command-search"
 
 interface AppShellProps {
-  user: { id: string; username: string }
+  user: { id: string; username: string; displayName?: string | null }
   workspace: { id: string; name: string; slug: string }
   workspaces: { id: string; name: string; slug: string }[]
   children: React.ReactNode
