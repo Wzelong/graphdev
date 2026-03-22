@@ -3,8 +3,9 @@ import Database from "better-sqlite3"
 import * as users from "./schema/users"
 import * as workspaces from "./schema/workspaces"
 import * as projects from "./schema/projects"
+import * as tasks from "./schema/tasks"
 
 const sqlite = new Database("sqlite.db")
 sqlite.pragma("journal_mode = WAL")
 
-export const db = drizzle(sqlite, { schema: { ...users, ...workspaces, ...projects } })
+export const db = drizzle(sqlite, { schema: { ...users, ...workspaces, ...projects, ...tasks } })

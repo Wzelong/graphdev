@@ -2,6 +2,7 @@ import { notFound } from "next/navigation"
 import { FolderKanban, Plus } from "lucide-react"
 import { getWorkspaceBySlug } from "@/features/workspace/queries"
 import { getProjectsByWorkspace } from "@/features/projects/queries"
+import { getTaskCountsByProjects } from "@/features/tasks/queries"
 import { Button } from "@/components/ui/button"
 import { ProjectFormDialog } from "@/features/projects/components/project-form-dialog"
 import { ProjectList } from "@/features/projects/components/project-list"
@@ -17,6 +18,7 @@ export default async function ProjectsPage({
   if (!workspace) notFound()
 
   const projects = await getProjectsByWorkspace(workspace.id)
+  const taskCounts = await getTaskCountsByProjects(projects.map((p) => p.id))
 
   const projectInfos: ProjectInfo[] = projects.map((p) => ({
     id: p.id,
@@ -71,6 +73,7 @@ export default async function ProjectsPage({
       ) : (
         <ProjectList
           projects={projectInfos}
+          taskCounts={taskCounts}
           workspaceId={workspace.id}
           workspaceSlug={slug}
         />

@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
-import { MoreHorizontal, Pencil, Archive, ArchiveRestore, Trash2 } from "lucide-react"
+import { MoreHorizontal, Pencil, Archive, ArchiveRestore, Trash2, ChevronDown } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -28,11 +28,12 @@ import type { ProjectInfo, ProjectStatus, ProjectIcon } from "../types"
 
 interface ProjectListProps {
   projects: ProjectInfo[]
+  taskCounts: Record<string, { total: number; done: number }>
   workspaceId: string
   workspaceSlug: string
 }
 
-export function ProjectList({ projects, workspaceId, workspaceSlug }: ProjectListProps) {
+export function ProjectList({ projects, taskCounts, workspaceId, workspaceSlug }: ProjectListProps) {
   const router = useRouter()
   const [deleteTarget, setDeleteTarget] = useState<ProjectInfo | null>(null)
   const [deleting, setDeleting] = useState(false)
@@ -81,61 +82,84 @@ export function ProjectList({ projects, workspaceId, workspaceSlug }: ProjectLis
 
   return (
     <>
-      <div className="rounded-lg border divide-y">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
         {projects.map((project) => {
           const ic = iconConfig[project.icon ?? "folder-kanban"]
           const sc = statusConfig[project.status]
           const Icon = ic.icon
           const isArchived = project.status === "archived"
+          const counts = taskCounts[project.id]
+          const total = counts?.total ?? 0
+          const done = counts?.done ?? 0
 
           return (
             <div
               key={project.id}
-              className="group flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/50 cursor-pointer"
+              className="group rounded-lg border p-3.5 transition-colors hover:border-foreground/20 cursor-pointer flex flex-col justify-between min-h-[88px]"
               onClick={() => router.push(`/${workspaceSlug}/projects/${project.slug}`)}
             >
-              <Icon className="h-4 w-4 text-muted-foreground shrink-0" />
-              <span className="text-sm font-medium truncate min-w-0 flex-1">{project.name}</span>
-              <Badge variant={sc.variant} className="shrink-0">{sc.label}</Badge>
-              <span className="text-xs text-muted-foreground shrink-0 tabular-nums">
-                {formatRelativeTime(project.updatedAt)}
-              </span>
-              <div className="opacity-0 group-hover:opacity-100 transition-opacity shrink-0" onClick={(e) => e.stopPropagation()}>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="icon-xs" className="h-6 w-6 cursor-pointer text-muted-foreground">
-                      <MoreHorizontal className="h-3.5 w-3.5" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-40">
-                    <ProjectFormDialog
-                      workspaceId={workspaceId}
-                      workspaceSlug={workspaceSlug}
-                      project={project}
-                      trigger={
-                        <DropdownMenuItem className="cursor-pointer" onSelect={(e) => e.preventDefault()}>
-                          <Pencil className="h-3.5 w-3.5" />
-                          Edit
-                        </DropdownMenuItem>
-                      }
-                    />
-                    <DropdownMenuItem className="cursor-pointer" onSelect={() => handleArchive(project)}>
-                      {isArchived ? (
-                        <><ArchiveRestore className="h-3.5 w-3.5" /> Restore</>
-                      ) : (
-                        <><Archive className="h-3.5 w-3.5" /> Archive</>
-                      )}
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem
-                      className="cursor-pointer text-destructive focus:text-destructive focus:bg-destructive/10"
-                      onSelect={() => setDeleteTarget(project)}
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                      Delete
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
+              {/* Top row */}
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <Icon className="h-4 w-4 text-muted-foreground shrink-0" />
+                  <span className="text-sm font-medium truncate">{project.name}</span>
+                </div>
+                <span className="text-[11px] text-muted-foreground shrink-0 tabular-nums">
+                  {total > 0 && <>{done}/{total} &middot; </>}{formatRelativeTime(project.updatedAt)}
+                </span>
+              </div>
+
+              {/* Description */}
+              <div className="mt-1.5 min-h-[1lh] flex items-start gap-1">
+                {project.description ? (
+                  <>
+                    <ProjectDescription text={project.description} />
+                  </>
+                ) : (
+                  <p className="text-xs text-muted-foreground/30 leading-relaxed">No description</p>
+                )}
+              </div>
+
+              {/* Bottom row */}
+              <div className="flex items-center justify-between mt-2">
+                <Badge variant="secondary">{sc.label}</Badge>
+                <div onClick={(e) => e.stopPropagation()}>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="icon-xs" className="h-6 w-6 cursor-pointer text-muted-foreground">
+                        <MoreHorizontal className="h-3.5 w-3.5" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-40">
+                      <ProjectFormDialog
+                        workspaceId={workspaceId}
+                        workspaceSlug={workspaceSlug}
+                        project={project}
+                        trigger={
+                          <DropdownMenuItem className="cursor-pointer" onSelect={(e) => e.preventDefault()}>
+                            <Pencil className="h-3.5 w-3.5" />
+                            Edit
+                          </DropdownMenuItem>
+                        }
+                      />
+                      <DropdownMenuItem className="cursor-pointer" onSelect={() => handleArchive(project)}>
+                        {isArchived ? (
+                          <><ArchiveRestore className="h-3.5 w-3.5" /> Restore</>
+                        ) : (
+                          <><Archive className="h-3.5 w-3.5" /> Archive</>
+                        )}
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem
+                        className="cursor-pointer text-destructive focus:text-destructive focus:bg-destructive/10"
+                        onSelect={() => setDeleteTarget(project)}
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        Delete
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
               </div>
             </div>
           )
@@ -160,6 +184,30 @@ export function ProjectList({ projects, workspaceId, workspaceSlug }: ProjectLis
           </DialogFooter>
         </DialogContent>
       </Dialog>
+    </>
+  )
+}
+
+function ProjectDescription({ text }: { text: string }) {
+  const [expanded, setExpanded] = useState(false)
+  return (
+    <>
+      <p className={`text-xs text-muted-foreground leading-relaxed flex-1 ${expanded ? "" : "line-clamp-1"}`}>
+        {text}
+      </p>
+      {text.length > 60 && (
+        <button
+          type="button"
+          className="shrink-0 mt-0.5 text-muted-foreground/40 hover:text-foreground cursor-pointer"
+          onClick={(e) => {
+            e.stopPropagation()
+            setExpanded(!expanded)
+          }}
+          onPointerDown={(e) => e.stopPropagation()}
+        >
+          <ChevronDown className={`h-3 w-3 transition-transform ${expanded ? "rotate-180" : ""}`} />
+        </button>
+      )}
     </>
   )
 }

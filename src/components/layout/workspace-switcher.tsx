@@ -1,7 +1,7 @@
 "use client"
 
 import { useRouter } from "next/navigation"
-import { ChevronsUpDown, Check, Plus, Orbit } from "lucide-react"
+import { ChevronsUpDown, Check, Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -28,7 +28,6 @@ export function WorkspaceSwitcher({ workspace, workspaces }: WorkspaceSwitcherPr
           size="sm"
           className="cursor-pointer gap-1.5 px-2 h-7 text-sm font-medium"
         >
-          <Orbit className="h-3.5 w-3.5 text-muted-foreground" />
           <span className="truncate max-w-[140px]">{workspace.name}</span>
           <ChevronsUpDown className="h-3 w-3 text-muted-foreground" />
         </Button>
@@ -48,7 +47,6 @@ export function WorkspaceSwitcher({ workspace, workspaces }: WorkspaceSwitcherPr
               }
             }}
           >
-            <Orbit className="h-3.5 w-3.5 text-muted-foreground" />
             <span className="truncate flex-1">{ws.name}</span>
             {ws.id === workspace.id && (
               <Check className="h-3.5 w-3.5 text-muted-foreground" />
