@@ -2,13 +2,14 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { Menu, X } from "lucide-react"
+import { Menu, X, Search } from "lucide-react"
 import { Logo } from "@/components/logo"
 import { Button } from "@/components/ui/button"
 import { ThemeToggle } from "./theme-toggle"
 import { MobileMenu } from "./mobile-menu"
 import { UserMenu } from "./user-menu"
 import { WorkspaceSwitcher } from "./workspace-switcher"
+import { useSearch } from "@/features/search/components/search-context"
 
 interface AppHeaderProps {
   user: { id: string; username: string }
@@ -18,6 +19,7 @@ interface AppHeaderProps {
 
 export function AppHeader({ user, workspace, workspaces }: AppHeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const { setOpen: setSearchOpen } = useSearch()
 
   return (
     <header className="fixed top-0 left-0 right-0 h-11 md:h-12 lg:h-[54px] border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 flex items-center z-50">
@@ -38,13 +40,34 @@ export function AppHeader({ user, workspace, workspaces }: AppHeaderProps) {
 
       <div className="flex-1" />
 
-      {/* Desktop: theme toggle + user menu */}
+      {/* Desktop: search + theme toggle + user menu */}
       <div className="hidden md:flex items-center gap-1.5 md:gap-2 pr-2 md:pr-3 lg:pr-2">
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => setSearchOpen(true)}
+          className="cursor-pointer flex items-center gap-2 text-muted-foreground text-xs h-7 px-2"
+        >
+          <Search className="h-3.5 w-3.5" />
+          <kbd className="pointer-events-none text-[10px] font-medium text-muted-foreground/60 border rounded px-1 py-0.5">
+            ⌘K
+          </kbd>
+        </Button>
         <ThemeToggle />
         <UserMenu user={user} workspaceSlug={workspace.slug} />
       </div>
 
-      {/* Mobile: hamburger menu */}
+      {/* Mobile: search + hamburger menu */}
+      <div className="md:hidden flex items-center gap-0.5 pr-1">
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => setSearchOpen(true)}
+          className="cursor-pointer h-6 w-6"
+        >
+          <Search className="h-3.5 w-3.5" />
+        </Button>
+      </div>
       <div className="md:hidden flex items-center justify-center w-11">
         <Button
           variant="ghost"
