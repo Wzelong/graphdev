@@ -10,5 +10,4 @@ class GraphEdge(SQLModel, table=True):
     snapshot_id: str = Field(foreign_key="projectgraphsnapshot.id", description="Parent snapshot")
     source_unit_id: str = Field(foreign_key="codeunit.id", description="Edge source")
     target_unit_id: str = Field(foreign_key="codeunit.id", description="Edge target")
-    edge_type: str = Field(description="Relationship kind: calls, imports, inherits, references, contains")
-    weight: float = Field(default=1.0, description="Edge weight / confidence")
+    edge_type: str = Field(description="Relationship kind: calls, http_calls, renders")

@@ -11,6 +11,8 @@ class CodeUnit(SQLModel, table=True):
     file_path: str = Field(description="Repo-relative file path")
     symbol_name: str = Field(description="Short symbol name")
     qualname: str = Field(description="Fully-qualified name within the project")
+    kind: str = Field(description="Symbol kind: function, component, api_handler, hook")
+    runtime: str = Field(description="Execution environment: client, server, shared")
     language: str = Field(description="Source language, e.g. python, typescript")
     start_line: int = Field(description="First line number in source file")
     end_line: int = Field(description="Last line number in source file")

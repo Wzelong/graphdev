@@ -1,0 +1,1626 @@
+[
+  {
+    "qualname": "src/app/layout.tsx::RootLayout",
+    "kind": "component",
+    "runtime": "server",
+    "symbol_name": "RootLayout",
+    "llm_description": "Defines the root HTML layout applying typography styles, theme, and notification toasts for all pages."
+  },
+  {
+    "qualname": "src/app/page.tsx::RootPage",
+    "kind": "function",
+    "runtime": "server",
+    "symbol_name": "RootPage",
+    "llm_description": "Redirects authenticated users to their default workspace dashboard or onboarding pages based on session and workspace existence."
+  },
+  {
+    "qualname": "src/app/(app)/layout.tsx::AppLayout",
+    "kind": "component",
+    "runtime": "server",
+    "symbol_name": "AppLayout",
+    "llm_description": "Enforces user authentication before rendering child application layout content."
+  },
+  {
+    "qualname": "src/app/(app)/[workspace]/layout.tsx::WorkspaceLayout",
+    "kind": "component",
+    "runtime": "server",
+    "symbol_name": "WorkspaceLayout",
+    "llm_description": "Loads workspace data and member authorization, redirecting users accordingly, then renders workspace-specific application shell."
+  },
+  {
+    "qualname": "src/app/(app)/[workspace]/settings/workspace-members-section.tsx::WorkspaceMembersSection",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "WorkspaceMembersSection",
+    "llm_description": "Manages workspace member list, including searching users, adding, and removing members with UI feedback and permissions."
+  },
+  {
+    "qualname": "src/app/(app)/[workspace]/settings/workspace-general-section.tsx::WorkspaceGeneralSection",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "WorkspaceGeneralSection",
+    "llm_description": "Allows workspace owners to rename their workspace and persists the updated name to the server."
+  },
+  {
+    "qualname": "src/app/(app)/[workspace]/settings/workspace-danger-section.tsx::WorkspaceDangerSection",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "WorkspaceDangerSection",
+    "llm_description": "Provides a UI to confirm and delete a workspace permanently, requiring name confirmation from the owner."
+  },
+  {
+    "qualname": "src/app/(app)/[workspace]/settings/page.tsx::SettingsPage",
+    "kind": "component",
+    "runtime": "server",
+    "symbol_name": "SettingsPage",
+    "llm_description": "Displays workspace settings page, integrating general info, member management, and danger zone sections based on user role."
+  },
+  {
+    "qualname": "src/app/(app)/[workspace]/projects/page.tsx::ProjectsPage",
+    "kind": "component",
+    "runtime": "server",
+    "symbol_name": "ProjectsPage",
+    "llm_description": "Shows all projects within a workspace, including creation UI and task counts, handling empty states appropriately."
+  },
+  {
+    "qualname": "src/app/(app)/[workspace]/projects/[slug]/page.tsx::ProjectDetailPage",
+    "kind": "component",
+    "runtime": "server",
+    "symbol_name": "ProjectDetailPage",
+    "llm_description": "Displays detailed project information, its tasks board, and workspace members while enforcing access and fetching necessary data."
+  },
+  {
+    "qualname": "src/app/(app)/[workspace]/dashboard/page.tsx::DashboardPage",
+    "kind": "component",
+    "runtime": "server",
+    "symbol_name": "DashboardPage",
+    "llm_description": "Builds a dashboard showing user tasks, projects overview, and recent workspace activity aggregated for a workspace."
+  },
+  {
+    "qualname": "src/app/(app)/[workspace]/dashboard/page.tsx::SectionHeader",
+    "kind": "component",
+    "runtime": "server",
+    "symbol_name": "SectionHeader",
+    "llm_description": "Renders a section header with an optional count indicator for workspace-related data displays."
+  },
+  {
+    "qualname": "src/app/(app)/[workspace]/account/notifications-section.tsx::NotificationsSection",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "NotificationsSection",
+    "llm_description": "Manages user notification preferences, allowing toggling and persisting updates to server settings."
+  },
+  {
+    "qualname": "src/app/(app)/[workspace]/account/profile-section.tsx::ProfileSection",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "ProfileSection",
+    "llm_description": "Enables users to update their display name in their profile and saves changes to the server."
+  },
+  {
+    "qualname": "src/app/(app)/[workspace]/account/account-danger-section.tsx::AccountDangerSection",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "AccountDangerSection",
+    "llm_description": "Presents account deletion UI requiring username confirmation and handles account removal upon confirmation."
+  },
+  {
+    "qualname": "src/app/(app)/[workspace]/account/page.tsx::AccountPage",
+    "kind": "component",
+    "runtime": "server",
+    "symbol_name": "AccountPage",
+    "llm_description": "Serves user account settings page combining profile, notification preferences, and account deletion sections."
+  },
+  {
+    "qualname": "src/app/(public)/layout.tsx::PublicLayout",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "PublicLayout",
+    "llm_description": "Defines the public layout with header navigation for team workspace access and theme toggling."
+  },
+  {
+    "qualname": "src/app/(public)/landing/page.tsx::LandingPage",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "LandingPage",
+    "llm_description": "Renders landing page introducing workspace management, features, philosophy, and call-to-action."
+  },
+  {
+    "qualname": "src/app/api/auth/sign-up/route.ts::POST",
+    "kind": "api_handler",
+    "runtime": "server",
+    "symbol_name": "POST",
+    "llm_description": "Handles user sign-up by validating and creating a new user account with credentials."
+  },
+  {
+    "qualname": "src/app/api/auth/logout/route.ts::POST",
+    "kind": "api_handler",
+    "runtime": "server",
+    "symbol_name": "POST",
+    "llm_description": "Logs out the user by clearing the current session asynchronously."
+  },
+  {
+    "qualname": "src/app/api/auth/logout/route.ts::GET",
+    "kind": "api_handler",
+    "runtime": "server",
+    "symbol_name": "GET",
+    "llm_description": "Logs out the user and redirects to sign-in page by clearing the session."
+  },
+  {
+    "qualname": "src/app/api/auth/sign-in/route.ts::POST",
+    "kind": "api_handler",
+    "runtime": "server",
+    "symbol_name": "POST",
+    "llm_description": "Processes user sign-in by validating credentials and returning user and workspace info."
+  },
+  {
+    "qualname": "src/app/api/user/route.ts::DELETE",
+    "kind": "api_handler",
+    "runtime": "server",
+    "symbol_name": "DELETE",
+    "llm_description": "Deletes authenticated user account after verifying session and user existence."
+  },
+  {
+    "qualname": "src/app/api/user/settings/route.ts::GET",
+    "kind": "api_handler",
+    "runtime": "server",
+    "symbol_name": "GET",
+    "llm_description": "Retrieves authenticated user's settings including notification and profile preferences."
+  },
+  {
+    "qualname": "src/app/api/user/settings/route.ts::PATCH",
+    "kind": "api_handler",
+    "runtime": "server",
+    "symbol_name": "PATCH",
+    "llm_description": "Updates authenticated user's notification preferences with validated input data."
+  },
+  {
+    "qualname": "src/app/api/user/profile/route.ts::PATCH",
+    "kind": "api_handler",
+    "runtime": "server",
+    "symbol_name": "PATCH",
+    "llm_description": "Updates authenticated user's profile display name with validated input data."
+  },
+  {
+    "qualname": "src/app/api/workspaces/route.ts::POST",
+    "kind": "api_handler",
+    "runtime": "server",
+    "symbol_name": "POST",
+    "llm_description": "Creates a new workspace with unique slug for authenticated user after validation."
+  },
+  {
+    "qualname": "src/app/api/workspaces/[id]/route.ts::authorize",
+    "kind": "function",
+    "runtime": "server",
+    "symbol_name": "authorize",
+    "llm_description": "Authorizes user as workspace owner for protected workspace operations."
+  },
+  {
+    "qualname": "src/app/api/workspaces/[id]/route.ts::PATCH",
+    "kind": "api_handler",
+    "runtime": "server",
+    "symbol_name": "PATCH",
+    "llm_description": "Updates workspace name and slug if authorized, ensuring uniqueness of workspace name."
+  },
+  {
+    "qualname": "src/app/api/workspaces/[id]/route.ts::DELETE",
+    "kind": "api_handler",
+    "runtime": "server",
+    "symbol_name": "DELETE",
+    "llm_description": "Deletes a workspace if the user is authorized as owner of that workspace."
+  },
+  {
+    "qualname": "src/app/api/workspaces/[id]/projects/route.ts::authorize",
+    "kind": "function",
+    "runtime": "server",
+    "symbol_name": "authorize",
+    "llm_description": "Authorizes user as member of a workspace for project-related operations."
+  },
+  {
+    "qualname": "src/app/api/workspaces/[id]/projects/route.ts::GET",
+    "kind": "api_handler",
+    "runtime": "server",
+    "symbol_name": "GET",
+    "llm_description": "Lists all projects under a workspace if the user is authorized as a member."
+  },
+  {
+    "qualname": "src/app/api/workspaces/[id]/projects/route.ts::POST",
+    "kind": "api_handler",
+    "runtime": "server",
+    "symbol_name": "POST",
+    "llm_description": "Creates a new project in a workspace with validated name, description, and icon, ensuring unique slug."
+  },
+  {
+    "qualname": "src/app/api/workspaces/[id]/projects/[projectId]/route.ts::authorize",
+    "kind": "function",
+    "runtime": "server",
+    "symbol_name": "authorize",
+    "llm_description": "Verifies user authorization by confirming workspace membership for access control."
+  },
+  {
+    "qualname": "src/app/api/workspaces/[id]/projects/[projectId]/route.ts::PATCH",
+    "kind": "api_handler",
+    "runtime": "server",
+    "symbol_name": "PATCH",
+    "llm_description": "Updates project details such as name, description, status, and icon within a workspace with uniqueness validation."
+  },
+  {
+    "qualname": "src/app/api/workspaces/[id]/projects/[projectId]/route.ts::DELETE",
+    "kind": "api_handler",
+    "runtime": "server",
+    "symbol_name": "DELETE",
+    "llm_description": "Deletes a specified project from a workspace after verifying user authorization."
+  },
+  {
+    "qualname": "src/app/api/workspaces/[id]/projects/[projectId]/tasks/route.ts::authorize",
+    "kind": "function",
+    "runtime": "server",
+    "symbol_name": "authorize",
+    "llm_description": "Verifies user authorization by confirming workspace membership for task operations."
+  },
+  {
+    "qualname": "src/app/api/workspaces/[id]/projects/[projectId]/tasks/route.ts::GET",
+    "kind": "api_handler",
+    "runtime": "server",
+    "symbol_name": "GET",
+    "llm_description": "Retrieves all tasks associated with a specific project within an authorized workspace."
+  },
+  {
+    "qualname": "src/app/api/workspaces/[id]/projects/[projectId]/tasks/route.ts::POST",
+    "kind": "api_handler",
+    "runtime": "server",
+    "symbol_name": "POST",
+    "llm_description": "Creates a new task under a project with details like title, priority, assignee, and logs creation event."
+  },
+  {
+    "qualname": "src/app/api/workspaces/[id]/projects/[projectId]/tasks/[taskId]/route.ts::authorize",
+    "kind": "function",
+    "runtime": "server",
+    "symbol_name": "authorize",
+    "llm_description": "Verifies user authorization by confirming workspace membership for task-specific actions."
+  },
+  {
+    "qualname": "src/app/api/workspaces/[id]/projects/[projectId]/tasks/[taskId]/route.ts::PATCH",
+    "kind": "api_handler",
+    "runtime": "server",
+    "symbol_name": "PATCH",
+    "llm_description": "Updates task attributes including title, description, priority, assignee, and status with event logging and notifications."
+  },
+  {
+    "qualname": "src/app/api/workspaces/[id]/projects/[projectId]/tasks/[taskId]/route.ts::DELETE",
+    "kind": "api_handler",
+    "runtime": "server",
+    "symbol_name": "DELETE",
+    "llm_description": "Deletes a specified task from a project within an authorized workspace."
+  },
+  {
+    "qualname": "src/app/api/workspaces/[id]/projects/[projectId]/tasks/[taskId]/move/route.ts::authorize",
+    "kind": "function",
+    "runtime": "server",
+    "symbol_name": "authorize",
+    "llm_description": "Verifies user authorization by confirming workspace membership for task movement operations."
+  },
+  {
+    "qualname": "src/app/api/workspaces/[id]/projects/[projectId]/tasks/[taskId]/move/route.ts::PATCH",
+    "kind": "api_handler",
+    "runtime": "server",
+    "symbol_name": "PATCH",
+    "llm_description": "Moves a task to a new status and position within a project, logging and notifying status changes."
+  },
+  {
+    "qualname": "src/app/api/workspaces/[id]/projects/[projectId]/tasks/[taskId]/comments/route.ts::authorize",
+    "kind": "function",
+    "runtime": "server",
+    "symbol_name": "authorize",
+    "llm_description": "Verifies user authorization by confirming workspace membership for task comment operations."
+  },
+  {
+    "qualname": "src/app/api/workspaces/[id]/projects/[projectId]/tasks/[taskId]/comments/route.ts::GET",
+    "kind": "api_handler",
+    "runtime": "server",
+    "symbol_name": "GET",
+    "llm_description": "Lists all comments related to a task within an authorized workspace context."
+  },
+  {
+    "qualname": "src/app/api/workspaces/[id]/projects/[projectId]/tasks/[taskId]/comments/route.ts::POST",
+    "kind": "api_handler",
+    "runtime": "server",
+    "symbol_name": "POST",
+    "llm_description": "Adds a new comment to a task, then notifies relevant users about the comment."
+  },
+  {
+    "qualname": "src/app/api/workspaces/[id]/projects/[projectId]/tasks/[taskId]/comments/[commentId]/route.ts::authorize",
+    "kind": "function",
+    "runtime": "server",
+    "symbol_name": "authorize",
+    "llm_description": "Verifies user authorization by confirming workspace membership for comment-specific actions."
+  },
+  {
+    "qualname": "src/app/api/workspaces/[id]/projects/[projectId]/tasks/[taskId]/comments/[commentId]/route.ts::PATCH",
+    "kind": "api_handler",
+    "runtime": "server",
+    "symbol_name": "PATCH",
+    "llm_description": "Edits a user's comment on a task within a workspace project, logging the edit event."
+  },
+  {
+    "qualname": "src/app/api/workspaces/[id]/projects/[projectId]/tasks/[taskId]/comments/[commentId]/route.ts::DELETE",
+    "kind": "api_handler",
+    "runtime": "server",
+    "symbol_name": "DELETE",
+    "llm_description": "Deletes a user's comment on a task within a workspace project, logging the deletion event."
+  },
+  {
+    "qualname": "src/app/api/workspaces/[id]/projects/[projectId]/activity/route.ts::authorize",
+    "kind": "function",
+    "runtime": "server",
+    "symbol_name": "authorize",
+    "llm_description": "Checks if a user belongs to a workspace and authorizes access to workspace data."
+  },
+  {
+    "qualname": "src/app/api/workspaces/[id]/projects/[projectId]/activity/route.ts::GET",
+    "kind": "api_handler",
+    "runtime": "server",
+    "symbol_name": "GET",
+    "llm_description": "Retrieves recent activity events for a project or its specific task within a workspace."
+  },
+  {
+    "qualname": "src/app/api/workspaces/[id]/search/route.ts::GET",
+    "kind": "api_handler",
+    "runtime": "server",
+    "symbol_name": "GET",
+    "llm_description": "Searches projects and tasks by query string within a workspace for authorized members."
+  },
+  {
+    "qualname": "src/app/api/workspaces/[id]/members/route.ts::POST",
+    "kind": "api_handler",
+    "runtime": "server",
+    "symbol_name": "POST",
+    "llm_description": "Adds a new member to a workspace if the requester is the owner and the user exists."
+  },
+  {
+    "qualname": "src/app/api/workspaces/[id]/members/[memberId]/route.ts::DELETE",
+    "kind": "api_handler",
+    "runtime": "server",
+    "symbol_name": "DELETE",
+    "llm_description": "Removes a workspace member if requester is owner and prevents removing the owner themself."
+  },
+  {
+    "qualname": "src/app/api/workspaces/[id]/notifications/route.ts::GET",
+    "kind": "api_handler",
+    "runtime": "server",
+    "symbol_name": "GET",
+    "llm_description": "Lists all notifications and the count of unread notifications for a workspace member."
+  },
+  {
+    "qualname": "src/app/api/workspaces/[id]/notifications/read-all/route.ts::POST",
+    "kind": "api_handler",
+    "runtime": "server",
+    "symbol_name": "POST",
+    "llm_description": "Marks all notifications as read for the authorized workspace member."
+  },
+  {
+    "qualname": "src/app/api/workspaces/[id]/notifications/[notificationId]/read/route.ts::PATCH",
+    "kind": "api_handler",
+    "runtime": "server",
+    "symbol_name": "PATCH",
+    "llm_description": "Marks a specific notification as read for the authorized recipient workspace member."
+  },
+  {
+    "qualname": "src/app/api/users/search/route.ts::GET",
+    "kind": "api_handler",
+    "runtime": "server",
+    "symbol_name": "GET",
+    "llm_description": "Searches users by username within a workspace for authenticated sessions."
+  },
+  {
+    "qualname": "src/app/(auth)/sign-up/page.tsx::SignUpPage",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "SignUpPage",
+    "llm_description": "Provides a user interface to create a new account by submitting username and password."
+  },
+  {
+    "qualname": "src/app/(auth)/new-workspace/page.tsx::OnboardingPage",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "OnboardingPage",
+    "llm_description": "Allows users to create a new workspace by specifying its name and viewing the slug URL."
+  },
+  {
+    "qualname": "src/app/(auth)/sign-in/page.tsx::SignInPage",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "SignInPage",
+    "llm_description": "Provides a user interface to sign in with username and password, redirecting upon success."
+  },
+  {
+    "qualname": "src/features/settings/queries.ts::getUserSettings",
+    "kind": "function",
+    "runtime": "server",
+    "symbol_name": "getUserSettings",
+    "llm_description": "Fetches notification preference settings for a user or returns defaults if none exist."
+  },
+  {
+    "qualname": "src/features/settings/mutations.ts::updateUserDisplayName",
+    "kind": "function",
+    "runtime": "server",
+    "symbol_name": "updateUserDisplayName",
+    "llm_description": "Updates a user's display name in the user profile settings."
+  },
+  {
+    "qualname": "src/features/settings/mutations.ts::upsertNotificationPreferences",
+    "kind": "function",
+    "runtime": "server",
+    "symbol_name": "upsertNotificationPreferences",
+    "llm_description": "Inserts or updates notification preferences for a user to control task-related alerts."
+  },
+  {
+    "qualname": "src/features/settings/mutations.ts::deleteUser",
+    "kind": "function",
+    "runtime": "server",
+    "symbol_name": "deleteUser",
+    "llm_description": "Deletes a user and all associated workspaces, memberships, and user settings."
+  },
+  {
+    "qualname": "src/features/comments/queries.ts::getCommentsByTask",
+    "kind": "function",
+    "runtime": "server",
+    "symbol_name": "getCommentsByTask",
+    "llm_description": "Retrieves all comments under a specific task, including author details and timestamps."
+  },
+  {
+    "qualname": "src/features/comments/queries.ts::getCommentById",
+    "kind": "function",
+    "runtime": "server",
+    "symbol_name": "getCommentById",
+    "llm_description": "Fetches a single comment by its ID with author information and timestamps."
+  },
+  {
+    "qualname": "src/features/comments/mutations.ts::createComment",
+    "kind": "function",
+    "runtime": "server",
+    "symbol_name": "createComment",
+    "llm_description": "Creates a new comment on a task with author and workspace association."
+  },
+  {
+    "qualname": "src/features/comments/mutations.ts::updateComment",
+    "kind": "function",
+    "runtime": "server",
+    "symbol_name": "updateComment",
+    "llm_description": "Updates the text body of an existing comment identified by ID."
+  },
+  {
+    "qualname": "src/features/comments/mutations.ts::deleteComment",
+    "kind": "function",
+    "runtime": "server",
+    "symbol_name": "deleteComment",
+    "llm_description": "Deletes a comment from a task by its unique ID."
+  },
+  {
+    "qualname": "src/features/comments/components/comment-item.tsx::CommentItem",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "CommentItem",
+    "llm_description": "Handles display, editing, and deletion of an individual comment by its author."
+  },
+  {
+    "qualname": "src/features/comments/components/comment-form.tsx::CommentForm",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "CommentForm",
+    "llm_description": "Provides a form to add new comments to a task within a project and workspace."
+  },
+  {
+    "qualname": "src/features/tasks/queries.ts::getTasksByProject",
+    "kind": "function",
+    "runtime": "server",
+    "symbol_name": "getTasksByProject",
+    "llm_description": "Retrieves all tasks for a project, including assignee and task details."
+  },
+  {
+    "qualname": "src/features/tasks/queries.ts::getTaskById",
+    "kind": "function",
+    "runtime": "server",
+    "symbol_name": "getTaskById",
+    "llm_description": "Fetches detailed information about a single task by its ID, including assignee info."
+  },
+  {
+    "qualname": "src/features/tasks/queries.ts::getTaskCountsByProjects",
+    "kind": "function",
+    "runtime": "server",
+    "symbol_name": "getTaskCountsByProjects",
+    "llm_description": "Calculates total and completed task counts grouped by multiple projects."
+  },
+  {
+    "qualname": "src/features/tasks/queries.ts::getMaxPosition",
+    "kind": "function",
+    "runtime": "server",
+    "symbol_name": "getMaxPosition",
+    "llm_description": "Finds the highest position value among tasks in a project with a given status."
+  },
+  {
+    "qualname": "src/features/tasks/mutations.ts::createTask",
+    "kind": "function",
+    "runtime": "server",
+    "symbol_name": "createTask",
+    "llm_description": "Creates a new task in a project with metadata like status, priority, assignee, and creator."
+  },
+  {
+    "qualname": "src/features/tasks/mutations.ts::updateTask",
+    "kind": "function",
+    "runtime": "server",
+    "symbol_name": "updateTask",
+    "llm_description": "Updates specified fields of a task such as title, status, priority, or assignee."
+  },
+  {
+    "qualname": "src/features/tasks/mutations.ts::moveTask",
+    "kind": "function",
+    "runtime": "server",
+    "symbol_name": "moveTask",
+    "llm_description": "Changes the status and position of a task to reorder within workflow stages."
+  },
+  {
+    "qualname": "src/features/tasks/mutations.ts::deleteTask",
+    "kind": "function",
+    "runtime": "server",
+    "symbol_name": "deleteTask",
+    "llm_description": "Deletes a task by its unique ID from the task management database."
+  },
+  {
+    "qualname": "src/features/tasks/components/task-form-dialog.tsx::TaskFormDialog",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "TaskFormDialog",
+    "llm_description": "Manages task creation and editing form within a project workspace, handling task details and assignee."
+  },
+  {
+    "qualname": "src/features/tasks/components/task-assignee-select.tsx::TaskAssigneeSelect",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "TaskAssigneeSelect",
+    "llm_description": "Presents a selection of workspace members to assign or unassign tasks to users."
+  },
+  {
+    "qualname": "src/features/tasks/components/task-card.tsx::TaskCard",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "TaskCard",
+    "llm_description": "Displays task information including title, description, priority, and assignee with drag-and-drop support."
+  },
+  {
+    "qualname": "src/features/tasks/components/task-column.tsx::TaskColumn",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "TaskColumn",
+    "llm_description": "Organizes tasks by status into columns, permitting task addition and edit actions per status."
+  },
+  {
+    "qualname": "src/features/tasks/components/task-board.tsx::TaskBoard",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "TaskBoard",
+    "llm_description": "Manages a draggable task board in a project workspace with task grouping, editing, creation, and persistence."
+  },
+  {
+    "qualname": "src/features/tasks/components/task-board.tsx::TaskDialogControlled",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "TaskDialogControlled",
+    "llm_description": "Controls a detailed task dialog for creating or editing tasks with comments and activity feed in a project workspace."
+  },
+  {
+    "qualname": "src/features/auth/queries.ts::getUserByUsername",
+    "kind": "function",
+    "runtime": "server",
+    "symbol_name": "getUserByUsername",
+    "llm_description": "Retrieves user information based on their username for authentication or profile display."
+  },
+  {
+    "qualname": "src/features/auth/queries.ts::getUserById",
+    "kind": "function",
+    "runtime": "server",
+    "symbol_name": "getUserById",
+    "llm_description": "Fetches user details from the database using the user's unique identifier."
+  },
+  {
+    "qualname": "src/features/auth/hash.ts::hashPassword",
+    "kind": "function",
+    "runtime": "shared",
+    "symbol_name": "hashPassword",
+    "llm_description": "Generates a secure password hash for storing user credentials safely."
+  },
+  {
+    "qualname": "src/features/auth/hash.ts::verifyPassword",
+    "kind": "function",
+    "runtime": "shared",
+    "symbol_name": "verifyPassword",
+    "llm_description": "Validates a plaintext password against a stored hashed password to authenticate users."
+  },
+  {
+    "qualname": "src/features/auth/session.ts::createSession",
+    "kind": "function",
+    "runtime": "shared",
+    "symbol_name": "createSession",
+    "llm_description": "Creates a session token for a user and sets it as an HTTP-only cookie to maintain login state."
+  },
+  {
+    "qualname": "src/features/auth/session.ts::getSession",
+    "kind": "function",
+    "runtime": "shared",
+    "symbol_name": "getSession",
+    "llm_description": "Retrieves and verifies the current user's session by validating the session token from cookies."
+  },
+  {
+    "qualname": "src/features/auth/session.ts::clearSession",
+    "kind": "function",
+    "runtime": "shared",
+    "symbol_name": "clearSession",
+    "llm_description": "Clears the current user's session cookie, effectively logging the user out."
+  },
+  {
+    "qualname": "src/features/auth/session.ts::verifyToken",
+    "kind": "function",
+    "runtime": "shared",
+    "symbol_name": "verifyToken",
+    "llm_description": "Verifies a JWT token and extracts user session details if the token is valid."
+  },
+  {
+    "qualname": "src/features/auth/mutations.ts::createUser",
+    "kind": "function",
+    "runtime": "server",
+    "symbol_name": "createUser",
+    "llm_description": "Registers a new user by saving hashed password and setting a session for workspace authentication."
+  },
+  {
+    "qualname": "src/features/auth/mutations.ts::signInUser",
+    "kind": "function",
+    "runtime": "server",
+    "symbol_name": "signInUser",
+    "llm_description": "Authenticates user by verifying username and password, then creates a session for the user."
+  },
+  {
+    "qualname": "src/features/activity/queries.ts::getActivityByTask",
+    "kind": "function",
+    "runtime": "server",
+    "symbol_name": "getActivityByTask",
+    "llm_description": "Retrieves all activity events linked to a specific task including actor details and timestamps."
+  },
+  {
+    "qualname": "src/features/activity/queries.ts::getRecentActivityByProject",
+    "kind": "function",
+    "runtime": "server",
+    "symbol_name": "getRecentActivityByProject",
+    "llm_description": "Fetches recent activity events for a project, limited and ordered by creation date descending."
+  },
+  {
+    "qualname": "src/features/activity/log-event.ts::logEvent",
+    "kind": "function",
+    "runtime": "shared",
+    "symbol_name": "logEvent",
+    "llm_description": "Logs a new activity event in workspace, project, and optionally task context with actor and payload."
+  },
+  {
+    "qualname": "src/features/activity/formatters.ts::formatActivityMessage",
+    "kind": "function",
+    "runtime": "shared",
+    "symbol_name": "formatActivityMessage",
+    "llm_description": "Generates human-readable messages summarizing task-related activity event types and changes."
+  },
+  {
+    "qualname": "src/features/activity/components/recent-activity.tsx::RecentActivity",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "RecentActivity",
+    "llm_description": "Loads and displays recent activity events for specified workspace and project asynchronously."
+  },
+  {
+    "qualname": "src/features/activity/components/activity-feed.tsx::ActivityFeed",
+    "kind": "component",
+    "runtime": "shared",
+    "symbol_name": "ActivityFeed",
+    "llm_description": "Displays a list of activity events, showing a message if no activities exist for the project."
+  },
+  {
+    "qualname": "src/features/activity/components/activity-item.tsx::ActivityItem",
+    "kind": "component",
+    "runtime": "shared",
+    "symbol_name": "ActivityItem",
+    "llm_description": "Renders a single activity event item showing actor, formatted message, and relative event time."
+  },
+  {
+    "qualname": "src/features/projects/queries.ts::getProjectsByWorkspace",
+    "kind": "function",
+    "runtime": "server",
+    "symbol_name": "getProjectsByWorkspace",
+    "llm_description": "Fetches all projects belonging to a specific workspace, ordered by most recent creation date."
+  },
+  {
+    "qualname": "src/features/projects/queries.ts::getProjectBySlug",
+    "kind": "function",
+    "runtime": "server",
+    "symbol_name": "getProjectBySlug",
+    "llm_description": "Retrieves a specific project within a workspace by matching its unique slug identifier."
+  },
+  {
+    "qualname": "src/features/projects/queries.ts::getProjectById",
+    "kind": "function",
+    "runtime": "server",
+    "symbol_name": "getProjectById",
+    "llm_description": "Finds a project by its unique project ID across all workspaces."
+  },
+  {
+    "qualname": "src/features/projects/mutations.ts::createProject",
+    "kind": "function",
+    "runtime": "server",
+    "symbol_name": "createProject",
+    "llm_description": "Creates a new project within a workspace with name, slug, description, icon, and creator info."
+  },
+  {
+    "qualname": "src/features/projects/mutations.ts::updateProject",
+    "kind": "function",
+    "runtime": "server",
+    "symbol_name": "updateProject",
+    "llm_description": "Updates project attributes such as name, slug, description, status, or icon by project ID."
+  },
+  {
+    "qualname": "src/features/projects/mutations.ts::deleteProject",
+    "kind": "function",
+    "runtime": "server",
+    "symbol_name": "deleteProject",
+    "llm_description": "Deletes a project identified by its unique project ID from the system."
+  },
+  {
+    "qualname": "src/features/projects/components/project-list.tsx::ProjectList",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "ProjectList",
+    "llm_description": "Displays a workspace's project list with task counts and supports editing, archiving, or deleting projects."
+  },
+  {
+    "qualname": "src/features/projects/components/project-list.tsx::ProjectDescription",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "ProjectDescription",
+    "llm_description": "Shows a project's description text with the ability to expand or collapse long content interactively."
+  },
+  {
+    "qualname": "src/features/projects/components/project-form-dialog.tsx::ProjectFormDialog",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "ProjectFormDialog",
+    "llm_description": "Handles creating or editing a project with name, description, icon, and status in a workspace."
+  },
+  {
+    "qualname": "src/features/projects/components/project-detail-header.tsx::ProjectDetailHeader",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "ProjectDetailHeader",
+    "llm_description": "Manages project detail actions: editing, archiving/restoring, and deleting projects within a workspace."
+  },
+  {
+    "qualname": "src/features/workspace/queries.ts::getDefaultWorkspace",
+    "kind": "function",
+    "runtime": "server",
+    "symbol_name": "getDefaultWorkspace",
+    "llm_description": "Retrieves the earliest joined workspace for a user as their default workspace."
+  },
+  {
+    "qualname": "src/features/workspace/queries.ts::getWorkspaceMembers",
+    "kind": "function",
+    "runtime": "server",
+    "symbol_name": "getWorkspaceMembers",
+    "llm_description": "Fetches members of a workspace including user info and roles ordered by role and join date."
+  },
+  {
+    "qualname": "src/features/workspace/queries.ts::getWorkspaceMemberCount",
+    "kind": "function",
+    "runtime": "server",
+    "symbol_name": "getWorkspaceMemberCount",
+    "llm_description": "Counts the total number of members in a specified workspace."
+  },
+  {
+    "qualname": "src/features/workspace/queries.ts::getWorkspaceById",
+    "kind": "function",
+    "runtime": "server",
+    "symbol_name": "getWorkspaceById",
+    "llm_description": "Fetches workspace details by workspace ID."
+  },
+  {
+    "qualname": "src/features/workspace/queries.ts::getWorkspaceBySlug",
+    "kind": "function",
+    "runtime": "server",
+    "symbol_name": "getWorkspaceBySlug",
+    "llm_description": "Fetches workspace details by workspace slug identifier."
+  },
+  {
+    "qualname": "src/features/workspace/queries.ts::getUserWorkspaces",
+    "kind": "function",
+    "runtime": "server",
+    "symbol_name": "getUserWorkspaces",
+    "llm_description": "Retrieves all workspaces that a user is a member of."
+  },
+  {
+    "qualname": "src/features/workspace/queries.ts::getWorkspaceMember",
+    "kind": "function",
+    "runtime": "server",
+    "symbol_name": "getWorkspaceMember",
+    "llm_description": "Gets membership record of a user within a specific workspace."
+  },
+  {
+    "qualname": "src/features/workspace/queries.ts::searchUsersByUsername",
+    "kind": "function",
+    "runtime": "server",
+    "symbol_name": "searchUsersByUsername",
+    "llm_description": "Searches for users by username excluding those already members of a given workspace."
+  },
+  {
+    "qualname": "src/features/workspace/context.ts::resolveWorkspace",
+    "kind": "function",
+    "runtime": "shared",
+    "symbol_name": "resolveWorkspace",
+    "llm_description": "Resolves and returns a user's default workspace or redirects to workspace creation if none found."
+  },
+  {
+    "qualname": "src/features/workspace/mutations.ts::createWorkspace",
+    "kind": "function",
+    "runtime": "server",
+    "symbol_name": "createWorkspace",
+    "llm_description": "Creates a new workspace and assigns the creator as its owner member."
+  },
+  {
+    "qualname": "src/features/workspace/mutations.ts::updateWorkspaceName",
+    "kind": "function",
+    "runtime": "server",
+    "symbol_name": "updateWorkspaceName",
+    "llm_description": "Updates the name and slug identifiers of an existing workspace."
+  },
+  {
+    "qualname": "src/features/workspace/mutations.ts::deleteWorkspace",
+    "kind": "function",
+    "runtime": "server",
+    "symbol_name": "deleteWorkspace",
+    "llm_description": "Deletes a workspace and all its member associations."
+  },
+  {
+    "qualname": "src/features/workspace/mutations.ts::removeWorkspaceMember",
+    "kind": "function",
+    "runtime": "server",
+    "symbol_name": "removeWorkspaceMember",
+    "llm_description": "Removes a member from a workspace by membership ID."
+  },
+  {
+    "qualname": "src/features/workspace/mutations.ts::addWorkspaceMember",
+    "kind": "function",
+    "runtime": "server",
+    "symbol_name": "addWorkspaceMember",
+    "llm_description": "Adds a new member with a specific role to a workspace."
+  },
+  {
+    "qualname": "src/features/search/queries.ts::searchProjects",
+    "kind": "function",
+    "runtime": "server",
+    "symbol_name": "searchProjects",
+    "llm_description": "Search projects by workspace and query matching project name or description."
+  },
+  {
+    "qualname": "src/features/search/queries.ts::searchTasks",
+    "kind": "function",
+    "runtime": "server",
+    "symbol_name": "searchTasks",
+    "llm_description": "Search tasks by workspace and query matching task title or description including project info."
+  },
+  {
+    "qualname": "src/features/search/components/command-search.tsx::CommandSearch",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "CommandSearch",
+    "llm_description": "Provide a debounced search interface for projects and tasks within a workspace."
+  },
+  {
+    "qualname": "src/features/search/components/search-context.tsx::useSearch",
+    "kind": "hook",
+    "runtime": "client",
+    "symbol_name": "useSearch",
+    "llm_description": "Access and manage the open state of the global search context."
+  },
+  {
+    "qualname": "src/features/search/components/search-context.tsx::SearchProvider",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "SearchProvider",
+    "llm_description": "Manage and provide the open state and setter for search dialog visibility."
+  },
+  {
+    "qualname": "src/features/dashboard/queries.ts::getMyOpenTasks",
+    "kind": "function",
+    "runtime": "server",
+    "symbol_name": "getMyOpenTasks",
+    "llm_description": "Retrieve open tasks assigned to a user within a workspace with associated project details."
+  },
+  {
+    "qualname": "src/features/dashboard/queries.ts::getRecentWorkspaceActivity",
+    "kind": "function",
+    "runtime": "server",
+    "symbol_name": "getRecentWorkspaceActivity",
+    "llm_description": "Fetch recent activity events in a workspace including user and project details."
+  },
+  {
+    "qualname": "src/features/dashboard/components/my-tasks-list.tsx::MyTasksList",
+    "kind": "component",
+    "runtime": "shared",
+    "symbol_name": "MyTasksList",
+    "llm_description": "Display a list of user's open tasks with priority and status in a workspace."
+  },
+  {
+    "qualname": "src/features/dashboard/components/projects-overview.tsx::ProjectsOverview",
+    "kind": "component",
+    "runtime": "shared",
+    "symbol_name": "ProjectsOverview",
+    "llm_description": "Show projects overview with progress indicators of completed tasks per project."
+  },
+  {
+    "qualname": "src/features/dashboard/components/recent-activity-list.tsx::describeEvent",
+    "kind": "function",
+    "runtime": "client",
+    "symbol_name": "describeEvent",
+    "llm_description": "Generate readable descriptions for workspace activity events related to tasks and comments."
+  },
+  {
+    "qualname": "src/features/dashboard/components/recent-activity-list.tsx::RecentActivityList",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "RecentActivityList",
+    "llm_description": "Paginate and display recent workspace activities with actor and project references."
+  },
+  {
+    "qualname": "src/features/notifications/queries.ts::getNotificationsByUser",
+    "kind": "function",
+    "runtime": "server",
+    "symbol_name": "getNotificationsByUser",
+    "llm_description": "Retrieve notifications for a user in a workspace including actor and project metadata."
+  },
+  {
+    "qualname": "src/features/notifications/queries.ts::getUnreadCount",
+    "kind": "function",
+    "runtime": "server",
+    "symbol_name": "getUnreadCount",
+    "llm_description": "Count unread notifications for a specific user in a workspace."
+  },
+  {
+    "qualname": "src/features/notifications/notify.ts::notifyTaskAssigned",
+    "kind": "function",
+    "runtime": "shared",
+    "symbol_name": "notifyTaskAssigned",
+    "llm_description": "Send notification to assignee when a task is assigned if user wants such notifications."
+  },
+  {
+    "qualname": "src/features/notifications/notify.ts::notifyTaskCommented",
+    "kind": "function",
+    "runtime": "shared",
+    "symbol_name": "notifyTaskCommented",
+    "llm_description": "Send notification to task assignee when a comment is added if user allows comment notifications."
+  },
+  {
+    "qualname": "src/features/notifications/notify.ts::notifyTaskStatusChanged",
+    "kind": "function",
+    "runtime": "shared",
+    "symbol_name": "notifyTaskStatusChanged",
+    "llm_description": "Notify task assignee about status changes if notification settings permit."
+  },
+  {
+    "qualname": "src/features/notifications/mutations.ts::createNotification",
+    "kind": "function",
+    "runtime": "server",
+    "symbol_name": "createNotification",
+    "llm_description": "Creates a new workspace notification for a user about project and task activity."
+  },
+  {
+    "qualname": "src/features/notifications/mutations.ts::markAsRead",
+    "kind": "function",
+    "runtime": "server",
+    "symbol_name": "markAsRead",
+    "llm_description": "Marks a specific notification as read by setting its read timestamp."
+  },
+  {
+    "qualname": "src/features/notifications/mutations.ts::markAllAsRead",
+    "kind": "function",
+    "runtime": "server",
+    "symbol_name": "markAllAsRead",
+    "llm_description": "Marks all unread notifications as read for a user within a workspace."
+  },
+  {
+    "qualname": "src/features/notifications/components/inbox-context.tsx::useInbox",
+    "kind": "hook",
+    "runtime": "client",
+    "symbol_name": "useInbox",
+    "llm_description": "Provides the current inbox context to access notification state and actions."
+  },
+  {
+    "qualname": "src/features/notifications/components/inbox-context.tsx::InboxProvider",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "InboxProvider",
+    "llm_description": "Manages inbox state, toggling open/close and fetching unread notification count per workspace."
+  },
+  {
+    "qualname": "src/features/notifications/components/notification-item.tsx::NotificationItem",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "NotificationItem",
+    "llm_description": "Displays notification item details and navigates to related project on user interaction."
+  },
+  {
+    "qualname": "src/features/notifications/components/inbox-panel.tsx::InboxPanel",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "InboxPanel",
+    "llm_description": "Renders inbox panel showing notifications and allows marking them read individually or all."
+  },
+  {
+    "qualname": "src/components/theme-provider.tsx::ThemeProvider",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "ThemeProvider",
+    "llm_description": "Wraps application to provide theme context and management to child components."
+  },
+  {
+    "qualname": "src/components/logo.tsx::Logo",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "Logo",
+    "llm_description": "Loads and displays the Pulse logo image after component mounts for visual branding."
+  },
+  {
+    "qualname": "src/components/ui/threads.tsx::Threads",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "Threads",
+    "llm_description": "Renders interactive animated threads background graphic with optional mouse responsiveness."
+  },
+  {
+    "qualname": "src/components/ui/card.tsx::Card",
+    "kind": "component",
+    "runtime": "shared",
+    "symbol_name": "Card",
+    "llm_description": "Provides a styled card container component with size variants for UI layout."
+  },
+  {
+    "qualname": "src/components/ui/card.tsx::CardHeader",
+    "kind": "component",
+    "runtime": "shared",
+    "symbol_name": "CardHeader",
+    "llm_description": "Defines the styled header section for a card UI element supporting layout variations."
+  },
+  {
+    "qualname": "src/components/ui/card.tsx::CardTitle",
+    "kind": "component",
+    "runtime": "shared",
+    "symbol_name": "CardTitle",
+    "llm_description": "Renders the styled title section inside a card for displaying card headings."
+  },
+  {
+    "qualname": "src/components/ui/card.tsx::CardDescription",
+    "kind": "component",
+    "runtime": "shared",
+    "symbol_name": "CardDescription",
+    "llm_description": "Displays a muted description section within a card for secondary text content."
+  },
+  {
+    "qualname": "src/components/ui/card.tsx::CardAction",
+    "kind": "component",
+    "runtime": "shared",
+    "symbol_name": "CardAction",
+    "llm_description": "Provides a styled container for action elements positioned within a card layout."
+  },
+  {
+    "qualname": "src/components/ui/card.tsx::CardContent",
+    "kind": "component",
+    "runtime": "shared",
+    "symbol_name": "CardContent",
+    "llm_description": "Defines content container area inside a card with appropriate padding styles."
+  },
+  {
+    "qualname": "src/components/ui/card.tsx::CardFooter",
+    "kind": "component",
+    "runtime": "shared",
+    "symbol_name": "CardFooter",
+    "llm_description": "Renders the footer section of a card UI element for layout and styling in card components."
+  },
+  {
+    "qualname": "src/components/ui/label.tsx::Label",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "Label",
+    "llm_description": "Defines a label element associated with form inputs, managing text and disabled states."
+  },
+  {
+    "qualname": "src/components/ui/tooltip.tsx::TooltipProvider",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "TooltipProvider",
+    "llm_description": "Provides tooltip context with configurable delay duration for user interface elements."
+  },
+  {
+    "qualname": "src/components/ui/tooltip.tsx::Tooltip",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "Tooltip",
+    "llm_description": "Wraps tooltip triggers and content inside a provider for coordinated tooltip behavior."
+  },
+  {
+    "qualname": "src/components/ui/tooltip.tsx::TooltipTrigger",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "TooltipTrigger",
+    "llm_description": "Marks an element as a trigger to show or hide a tooltip on user interaction."
+  },
+  {
+    "qualname": "src/components/ui/tooltip.tsx::TooltipContent",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "TooltipContent",
+    "llm_description": "Displays styled tooltip content with animation and positioning relative to the trigger."
+  },
+  {
+    "qualname": "src/components/ui/switch.tsx::Switch",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "Switch",
+    "llm_description": "Creates a toggle switch UI element that reflects and changes binary state in settings."
+  },
+  {
+    "qualname": "src/components/ui/command.tsx::Command",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "Command",
+    "llm_description": "Defines a container for command palette UI, organizing available commands in an interface."
+  },
+  {
+    "qualname": "src/components/ui/command.tsx::CommandDialog",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "CommandDialog",
+    "llm_description": "Implements a dialog-based command palette with filtering to search and execute commands."
+  },
+  {
+    "qualname": "src/components/ui/command.tsx::CommandInput",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "CommandInput",
+    "llm_description": "Provides a search input field for filtering commands within the command palette interface."
+  },
+  {
+    "qualname": "src/components/ui/command.tsx::CommandList",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "CommandList",
+    "llm_description": "Displays a scrollable list container for commands in the command palette UI."
+  },
+  {
+    "qualname": "src/components/ui/command.tsx::CommandEmpty",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "CommandEmpty",
+    "llm_description": "Shows a placeholder message when no commands match the search criteria in the palette."
+  },
+  {
+    "qualname": "src/components/ui/command.tsx::CommandGroup",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "CommandGroup",
+    "llm_description": "Groups commands under headings to categorize command palette options logically."
+  },
+  {
+    "qualname": "src/components/ui/command.tsx::CommandSeparator",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "CommandSeparator",
+    "llm_description": "Inserts a visual separator line between command groups or items in the command palette."
+  },
+  {
+    "qualname": "src/components/ui/command.tsx::CommandItem",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "CommandItem",
+    "llm_description": "Represents individual interactive command items within the command palette for selection."
+  },
+  {
+    "qualname": "src/components/ui/command.tsx::CommandShortcut",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "CommandShortcut",
+    "llm_description": "Displays keyboard shortcut hints aligned with command palette items for user guidance."
+  },
+  {
+    "qualname": "src/components/ui/avatar.tsx::Avatar",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "Avatar",
+    "llm_description": "Creates a circular user avatar container with styling for profile representations."
+  },
+  {
+    "qualname": "src/components/ui/avatar.tsx::AvatarImage",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "AvatarImage",
+    "llm_description": "Displays a square user avatar image within the avatar container."
+  },
+  {
+    "qualname": "src/components/ui/avatar.tsx::AvatarFallback",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "AvatarFallback",
+    "llm_description": "Renders a fallback avatar icon or element when user image is unavailable."
+  },
+  {
+    "qualname": "src/components/ui/dialog.tsx::Dialog",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "Dialog",
+    "llm_description": "Defines the main dialog container for modal interactions."
+  },
+  {
+    "qualname": "src/components/ui/dialog.tsx::DialogTrigger",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "DialogTrigger",
+    "llm_description": "Provides a trigger element to open the dialog modals."
+  },
+  {
+    "qualname": "src/components/ui/dialog.tsx::DialogPortal",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "DialogPortal",
+    "llm_description": "Renders portal to manage dialog's placement in the DOM hierarchy."
+  },
+  {
+    "qualname": "src/components/ui/dialog.tsx::DialogClose",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "DialogClose",
+    "llm_description": "Offers a control to close the dialog modal."
+  },
+  {
+    "qualname": "src/components/ui/dialog.tsx::DialogOverlay",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "DialogOverlay",
+    "llm_description": "Displays an overlay background that dims the interface when dialog is active."
+  },
+  {
+    "qualname": "src/components/ui/dialog.tsx::DialogContent",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "DialogContent",
+    "llm_description": "Assembles dialog content area including overlay, close button, and children elements."
+  },
+  {
+    "qualname": "src/components/ui/dialog.tsx::DialogHeader",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "DialogHeader",
+    "llm_description": "Defines the header section container for dialog titles and summary."
+  },
+  {
+    "qualname": "src/components/ui/dialog.tsx::DialogFooter",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "DialogFooter",
+    "llm_description": "Provides the footer container for dialog action buttons aligned responsively."
+  },
+  {
+    "qualname": "src/components/ui/dialog.tsx::DialogTitle",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "DialogTitle",
+    "llm_description": "Displays the title text element within the dialog header."
+  },
+  {
+    "qualname": "src/components/ui/dialog.tsx::DialogDescription",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "DialogDescription",
+    "llm_description": "Shows descriptive text under the dialog title to explain context or details."
+  },
+  {
+    "qualname": "src/components/ui/badge.tsx::Badge",
+    "kind": "component",
+    "runtime": "shared",
+    "symbol_name": "Badge",
+    "llm_description": "Renders a status badge with variant styling for labeling UI elements."
+  },
+  {
+    "qualname": "src/components/ui/separator.tsx::Separator",
+    "kind": "component",
+    "runtime": "shared",
+    "symbol_name": "Separator",
+    "llm_description": "Draws a horizontal or vertical separator line to partition UI sections."
+  },
+  {
+    "qualname": "src/components/ui/inline-tabs.tsx::InlineTabs",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "InlineTabs",
+    "llm_description": "Creates inline tabs enabling switching between views or datasets with optional icons."
+  },
+  {
+    "qualname": "src/components/ui/button.tsx::Button",
+    "kind": "component",
+    "runtime": "shared",
+    "symbol_name": "Button",
+    "llm_description": "Defines a customizable Button UI element with variants, sizes, and optional child wrapper behavior."
+  },
+  {
+    "qualname": "src/components/ui/dropdown-menu.tsx::DropdownMenu",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "DropdownMenu",
+    "llm_description": "Creates a root Dropdown Menu container to manage dropdown interactions."
+  },
+  {
+    "qualname": "src/components/ui/dropdown-menu.tsx::DropdownMenuPortal",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "DropdownMenuPortal",
+    "llm_description": "Renders a Portal for rendering Dropdown Menu content outside normal DOM hierarchy."
+  },
+  {
+    "qualname": "src/components/ui/dropdown-menu.tsx::DropdownMenuTrigger",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "DropdownMenuTrigger",
+    "llm_description": "Defines a trigger element that toggles the Dropdown Menu visibility on interaction."
+  },
+  {
+    "qualname": "src/components/ui/dropdown-menu.tsx::DropdownMenuContent",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "DropdownMenuContent",
+    "llm_description": "Displays Dropdown Menu content with positioning and animated transitions."
+  },
+  {
+    "qualname": "src/components/ui/dropdown-menu.tsx::DropdownMenuGroup",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "DropdownMenuGroup",
+    "llm_description": "Groups related items inside the Dropdown Menu for logical grouping."
+  },
+  {
+    "qualname": "src/components/ui/dropdown-menu.tsx::DropdownMenuItem",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "DropdownMenuItem",
+    "llm_description": "Represents an individual item in the Dropdown Menu supporting variants and inset styling."
+  },
+  {
+    "qualname": "src/components/ui/dropdown-menu.tsx::DropdownMenuCheckboxItem",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "DropdownMenuCheckboxItem",
+    "llm_description": "Renders a checkbox item within Dropdown Menu reflecting checked state and selection."
+  },
+  {
+    "qualname": "src/components/ui/dropdown-menu.tsx::DropdownMenuRadioGroup",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "DropdownMenuRadioGroup",
+    "llm_description": "Defines a radio button group allowing single selection among Dropdown Menu items."
+  },
+  {
+    "qualname": "src/components/ui/dropdown-menu.tsx::DropdownMenuRadioItem",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "DropdownMenuRadioItem",
+    "llm_description": "Represents a single radio item within Dropdown Menu supporting selection and styling."
+  },
+  {
+    "qualname": "src/components/ui/dropdown-menu.tsx::DropdownMenuLabel",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "DropdownMenuLabel",
+    "llm_description": "Displays a label in Dropdown Menu optionally inset for grouping or description."
+  },
+  {
+    "qualname": "src/components/ui/dropdown-menu.tsx::DropdownMenuSeparator",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "DropdownMenuSeparator",
+    "llm_description": "Adds a visual separator line to organize Dropdown Menu sections."
+  },
+  {
+    "qualname": "src/components/ui/dropdown-menu.tsx::DropdownMenuShortcut",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "DropdownMenuShortcut",
+    "llm_description": "Shows keyboard shortcut hints aligned within Dropdown Menu items."
+  },
+  {
+    "qualname": "src/components/ui/dropdown-menu.tsx::DropdownMenuSub",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "DropdownMenuSub",
+    "llm_description": "Defines a nested submenu container inside a Dropdown Menu."
+  },
+  {
+    "qualname": "src/components/ui/dropdown-menu.tsx::DropdownMenuSubTrigger",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "DropdownMenuSubTrigger",
+    "llm_description": "Creates a trigger for opening a Dropdown Menu submenu with visual indicators."
+  },
+  {
+    "qualname": "src/components/ui/dropdown-menu.tsx::DropdownMenuSubContent",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "DropdownMenuSubContent",
+    "llm_description": "Displays nested content of a Dropdown Menu submenu with offset and animations."
+  },
+  {
+    "qualname": "src/components/ui/select.tsx::SelectTrigger",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "SelectTrigger",
+    "llm_description": "Renders a styled select dropdown trigger supporting size and custom content for selection."
+  },
+  {
+    "qualname": "src/components/ui/select.tsx::SelectScrollUpButton",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "SelectScrollUpButton",
+    "llm_description": "Provides a button with an up arrow to scroll up within a select dropdown."
+  },
+  {
+    "qualname": "src/components/ui/select.tsx::SelectScrollDownButton",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "SelectScrollDownButton",
+    "llm_description": "Provides a button with a down arrow to scroll down within a select dropdown."
+  },
+  {
+    "qualname": "src/components/ui/select.tsx::SelectContent",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "SelectContent",
+    "llm_description": "Displays the select menu content with scroll buttons and positioning control."
+  },
+  {
+    "qualname": "src/components/ui/select.tsx::SelectLabel",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "SelectLabel",
+    "llm_description": "Renders a styled label for select dropdown sections to categorize options."
+  },
+  {
+    "qualname": "src/components/ui/select.tsx::SelectItem",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "SelectItem",
+    "llm_description": "Creates an item option in a select dropdown with selectable and disabled states."
+  },
+  {
+    "qualname": "src/components/ui/select.tsx::SelectSeparator",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "SelectSeparator",
+    "llm_description": "Renders a horizontal separator used to divide sections within dropdown menus."
+  },
+  {
+    "qualname": "src/components/ui/textarea.tsx::Textarea",
+    "kind": "component",
+    "runtime": "shared",
+    "symbol_name": "Textarea",
+    "llm_description": "Displays a styled multi-line text input area with state-based visual feedback."
+  },
+  {
+    "qualname": "src/components/layout/mobile-menu.tsx::MobileMenu",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "MobileMenu",
+    "llm_description": "Manages mobile navigation menu with workspace links, theme toggle, search, account and logout."
+  },
+  {
+    "qualname": "src/components/layout/nav-config.ts::getNavItems",
+    "kind": "function",
+    "runtime": "shared",
+    "symbol_name": "getNavItems",
+    "llm_description": "Generates navigation items for a workspace including dashboard, projects, inbox, and settings."
+  },
+  {
+    "qualname": "src/components/layout/workspace-switcher.tsx::WorkspaceSwitcher",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "WorkspaceSwitcher",
+    "llm_description": "Allows switching between different workspaces and navigating to workspace dashboards."
+  },
+  {
+    "qualname": "src/components/layout/app-sidebar.tsx::AppSidebar",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "AppSidebar",
+    "llm_description": "Shows a sidebar navigation with workspace sections, inbox toggle, and unread message indicator."
+  },
+  {
+    "qualname": "src/components/layout/user-menu.tsx::UserMenu",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "UserMenu",
+    "llm_description": "Provides a user menu to view account info, navigate to account settings, or logout."
+  },
+  {
+    "qualname": "src/components/layout/main-content.tsx::MainContent",
+    "kind": "component",
+    "runtime": "shared",
+    "symbol_name": "MainContent",
+    "llm_description": "Defines the main layout area for rendering workspace page content with top padding."
+  },
+  {
+    "qualname": "src/components/layout/app-header.tsx::AppHeader",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "AppHeader",
+    "llm_description": "Displays the app header containing workspace switcher, search, theme toggle, user menu and mobile menu."
+  },
+  {
+    "qualname": "src/components/layout/app-shell.tsx::AppShell",
+    "kind": "component",
+    "runtime": "shared",
+    "symbol_name": "AppShell",
+    "llm_description": "Composes main workspace app layout integrating header, sidebar, inbox, search, and main content."
+  },
+  {
+    "qualname": "src/components/layout/theme-toggle.tsx::ThemeToggle",
+    "kind": "component",
+    "runtime": "client",
+    "symbol_name": "ThemeToggle",
+    "llm_description": "Toggles between dark and light visual themes for user interface appearance."
+  },
+  {
+    "qualname": "src/components/shared/role-badge.tsx::RoleBadge",
+    "kind": "component",
+    "runtime": "shared",
+    "symbol_name": "RoleBadge",
+    "llm_description": "Displays a styled badge representing a user's role, highlighting ownership status."
+  },
+  {
+    "qualname": "src/components/shared/empty-state.tsx::EmptyState",
+    "kind": "component",
+    "runtime": "shared",
+    "symbol_name": "EmptyState",
+    "llm_description": "Shows a standardized empty state message with icon, title, description, and optional action."
+  },
+  {
+    "qualname": "src/components/shared/page-container.tsx::PageContainer",
+    "kind": "component",
+    "runtime": "shared",
+    "symbol_name": "PageContainer",
+    "llm_description": "Wraps page content with consistent horizontal and vertical padding for layout."
+  },
+  {
+    "qualname": "src/components/shared/section-header.tsx::SectionHeader",
+    "kind": "component",
+    "runtime": "shared",
+    "symbol_name": "SectionHeader",
+    "llm_description": "Renders a section title with optional description and associated action controls."
+  },
+  {
+    "qualname": "src/lib/utils.ts::cn",
+    "kind": "function",
+    "runtime": "shared",
+    "symbol_name": "cn",
+    "llm_description": "Combines and resolves CSS class names into a single optimized string for styling."
+  },
+  {
+    "qualname": "src/lib/format-relative-time.ts::formatRelativeTime",
+    "kind": "function",
+    "runtime": "shared",
+    "symbol_name": "formatRelativeTime",
+    "llm_description": "Calculates and formats the relative elapsed time from a date in concise units."
+  },
+  {
+    "qualname": "src/lib/auth/guard.ts::requireAuth",
+    "kind": "function",
+    "runtime": "shared",
+    "symbol_name": "requireAuth",
+    "llm_description": "Ensures user authentication by validating session and redirecting unauthenticated users."
+  }
+]

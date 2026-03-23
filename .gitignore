@@ -10,5 +10,10 @@ dist/
 build/
 .pytest_cache/
 
+# frontend
+node_modules/
+.next/
+out/
+
 # others
 /ref
