@@ -1,0 +1,123 @@
+2026-03-24 02:10:49 | INFO     | graphdev.http | POST /api/repos 200 987ms
+2026-03-24 02:10:49 | INFO     | graphdev.ingest | ingesting 11 commits for repo=3c505a4e-ef37-4015-89d8-dcd991072d79
+2026-03-24 02:10:49 | INFO     | graphdev.ingest | commit 1/11 sha=40711965 units=4 edges=1
+2026-03-24 02:10:49 | INFO     | graphdev.ingest | commit 2/11 sha=17498e6b units=42 edges=37
+2026-03-24 02:10:49 | INFO     | graphdev.ingest | commit 3/11 sha=b2ee62b2 units=62 edges=70
+2026-03-24 02:10:49 | INFO     | graphdev.ingest | commit 4/11 sha=9ca7e6d4 units=93 edges=131
+2026-03-24 02:10:49 | INFO     | graphdev.ingest | commit 5/11 sha=ff722e40 units=131 edges=199
+2026-03-24 02:10:50 | INFO     | graphdev.ingest | commit 6/11 sha=9353d213 units=154 edges=273
+2026-03-24 02:10:50 | INFO     | graphdev.ingest | commit 7/11 sha=4dc12ca6 units=176 edges=316
+2026-03-24 02:10:51 | INFO     | graphdev.ingest | commit 8/11 sha=c6cbdcdc units=190 edges=345
+2026-03-24 02:10:51 | INFO     | graphdev.ingest | commit 9/11 sha=ae5d2d59 units=204 edges=359
+2026-03-24 02:10:51 | INFO     | graphdev.ingest | commit 10/11 sha=631baab5 units=219 edges=388
+2026-03-24 02:10:52 | INFO     | graphdev.ingest | commit 11/11 sha=0fb4d740 units=232 edges=412
+2026-03-24 02:10:52 | INFO     | graphdev.http | POST /api/repos/3c505a4e-ef37-4015-89d8-dcd991072d79/ingest 200 3206ms
+2026-03-24 02:10:56 | INFO     | graphdev.enrich | starting enrichment for repo=3c505a4e-ef37-4015-89d8-dcd991072d79
+2026-03-24 02:11:07 | INFO     | graphdev.llm | generated 235 descriptions in 17 batches
+2026-03-24 02:11:07 | INFO     | graphdev.enrich | descriptions: 328 unique hashes described
+2026-03-24 02:11:09 | INFO     | graphdev.embedding | generated 331 embeddings in 2 batches
+2026-03-24 02:11:09 | INFO     | graphdev.enrich | embeddings: 331 vectors generated
+2026-03-24 02:11:09 | INFO     | graphdev.enrich | clustering: 11 clusters found
+2026-03-24 02:11:13 | INFO     | graphdev.enrich | layout: 1507 units positioned
+2026-03-24 02:11:13 | INFO     | graphdev.cost | workflow=enrich repo=3c505a4e-ef37-4015-89d8-dcd991072d79 duration=16.7s cost=$0.149746 llm_in=103549 llm_out=15973 emb_in=10293
+2026-03-24 02:11:13 | INFO     | graphdev.http | POST /api/repos/3c505a4e-ef37-4015-89d8-dcd991072d79/enrich 200 20664ms
+2026-03-24 02:11:13 | INFO     | graphdev.http | GET /api/repos 200 2ms
+2026-03-24 02:11:13 | INFO     | graphdev.http | GET /api/repos 200 1ms
+2026-03-24 02:11:14 | INFO     | graphdev.http | GET /api/repos 200 1ms
+2026-03-24 02:11:14 | INFO     | graphdev.http | GET /api/repos 200 1ms
+2026-03-24 02:11:53 | INFO     | graphdev.http | GET /api/repos 200 2ms
+2026-03-24 02:11:53 | INFO     | graphdev.http | GET /api/repos 200 1ms
+2026-03-24 02:19:27 | INFO     | graphdev.http | GET /api/repos 200 4ms
+2026-03-24 02:19:28 | INFO     | graphdev.http | GET /api/repos 200 1ms
+2026-03-24 02:19:28 | INFO     | graphdev.http | GET /api/repos 200 1ms
+2026-03-24 02:21:44 | INFO     | graphdev.http | GET /api/repos 200 1ms
+2026-03-24 02:21:45 | INFO     | graphdev.http | GET /api/repos/3c505a4e-ef37-4015-89d8-dcd991072d79/snapshots 200 3ms
+2026-03-24 02:21:45 | INFO     | graphdev.http | GET /api/repos/3c505a4e-ef37-4015-89d8-dcd991072d79/costs 200 3ms
+2026-03-24 02:22:08 | INFO     | graphdev.http | GET /api/repos/3c505a4e-ef37-4015-89d8-dcd991072d79/graph 200 18ms
+2026-03-24 02:22:09 | INFO     | graphdev.http | GET /api/repos/3c505a4e-ef37-4015-89d8-dcd991072d79/graph 200 7ms
+2026-03-24 02:22:09 | INFO     | graphdev.http | GET /api/repos/3c505a4e-ef37-4015-89d8-dcd991072d79/graph 200 3ms
+2026-03-24 02:22:41 | INFO     | graphdev.http | GET /api/repos/3c505a4e-ef37-4015-89d8-dcd991072d79/graph 200 8ms
+2026-03-24 02:23:57 | INFO     | graphdev.admin | database reset
+2026-03-24 02:23:57 | INFO     | graphdev.admin | repo directories cleaned
+2026-03-24 02:23:57 | INFO     | graphdev.admin | removed vectors_94f5d342-c624-4070-a780-91d55a73fc91_index.json
+2026-03-24 02:23:57 | INFO     | graphdev.admin | removed vectors_3c505a4e-ef37-4015-89d8-dcd991072d79_index.json
+2026-03-24 02:23:57 | INFO     | graphdev.admin | removed vectors_3c505a4e-ef37-4015-89d8-dcd991072d79.npy
+2026-03-24 02:23:57 | INFO     | graphdev.admin | removed vectors_94f5d342-c624-4070-a780-91d55a73fc91.npy
+2026-03-24 02:23:57 | INFO     | graphdev.http | DELETE /api/admin/reset 200 103ms
+2026-03-24 02:24:01 | INFO     | graphdev.http | GET /api/repos 200 1ms
+2026-03-24 02:24:09 | INFO     | graphdev.http | GET /api/repos 200 1ms
+2026-03-24 02:24:10 | INFO     | graphdev.http | GET /api/repos 200 1ms
+2026-03-24 02:41:01 | INFO     | graphdev.http | POST /api/repos/3c505a4e-ef37-4015-89d8-dcd991072d79/enrich 404 3431ms
+2026-03-24 02:41:05 | INFO     | graphdev.http | GET /api/repos 200 2ms
+2026-03-24 02:41:15 | INFO     | graphdev.http | POST /api/repos 200 799ms
+2026-03-24 02:41:19 | INFO     | graphdev.ingest | ingesting 11 commits for repo=25b59a9b-6c92-4b50-941f-f988d19004fa
+2026-03-24 02:41:19 | INFO     | graphdev.ingest | commit 1/11 sha=40711965 units=4 edges=1
+2026-03-24 02:41:19 | INFO     | graphdev.ingest | commit 2/11 sha=17498e6b units=42 edges=37
+2026-03-24 02:41:19 | INFO     | graphdev.ingest | commit 3/11 sha=b2ee62b2 units=62 edges=70
+2026-03-24 02:41:20 | INFO     | graphdev.ingest | commit 4/11 sha=9ca7e6d4 units=93 edges=131
+2026-03-24 02:41:20 | INFO     | graphdev.ingest | commit 5/11 sha=ff722e40 units=131 edges=199
+2026-03-24 02:41:20 | INFO     | graphdev.ingest | commit 6/11 sha=9353d213 units=154 edges=273
+2026-03-24 02:41:20 | INFO     | graphdev.ingest | commit 7/11 sha=4dc12ca6 units=176 edges=316
+2026-03-24 02:41:21 | INFO     | graphdev.ingest | commit 8/11 sha=c6cbdcdc units=190 edges=345
+2026-03-24 02:41:21 | INFO     | graphdev.ingest | commit 9/11 sha=ae5d2d59 units=204 edges=359
+2026-03-24 02:41:22 | INFO     | graphdev.ingest | commit 10/11 sha=631baab5 units=219 edges=388
+2026-03-24 02:41:22 | INFO     | graphdev.ingest | commit 11/11 sha=0fb4d740 units=232 edges=412
+2026-03-24 02:41:22 | INFO     | graphdev.http | POST /api/repos/25b59a9b-6c92-4b50-941f-f988d19004fa/ingest 200 3230ms
+2026-03-24 02:41:27 | INFO     | graphdev.enrich | starting enrichment for repo=25b59a9b-6c92-4b50-941f-f988d19004fa
+2026-03-24 02:41:37 | INFO     | graphdev.llm | generated 235 descriptions in 17 batches
+2026-03-24 02:41:37 | INFO     | graphdev.enrich | descriptions: 328 unique hashes described
+2026-03-24 02:41:38 | INFO     | graphdev.embedding | generated 328 embeddings in 2 batches
+2026-03-24 02:41:38 | INFO     | graphdev.enrich | embeddings: 328 vectors generated
+2026-03-24 02:41:38 | INFO     | graphdev.enrich | clustering: 7 clusters found
+2026-03-24 02:41:41 | INFO     | graphdev.enrich | layout: 1507 units positioned
+2026-03-24 02:41:41 | INFO     | graphdev.cost | workflow=enrich repo=25b59a9b-6c92-4b50-941f-f988d19004fa duration=14.9s cost=$0.149694 llm_in=103549 llm_out=15947 emb_in=13531
+2026-03-24 02:41:41 | INFO     | graphdev.http | POST /api/repos/25b59a9b-6c92-4b50-941f-f988d19004fa/enrich 200 14927ms
+2026-03-24 02:47:44 | INFO     | graphdev.enrich | starting enrichment for repo=25b59a9b-6c92-4b50-941f-f988d19004fa
+2026-03-24 02:47:44 | INFO     | graphdev.enrich | descriptions: 0 unique hashes described
+2026-03-24 02:47:45 | INFO     | graphdev.embedding | generated 328 embeddings in 2 batches
+2026-03-24 02:47:45 | INFO     | graphdev.enrich | embeddings: 328 vectors generated
+2026-03-24 02:47:46 | INFO     | graphdev.enrich | clustering: 7 clusters found
+2026-03-24 02:47:49 | INFO     | graphdev.enrich | layout: 1507 units positioned
+2026-03-24 02:47:49 | INFO     | graphdev.cost | workflow=enrich repo=25b59a9b-6c92-4b50-941f-f988d19004fa duration=5.0s cost=$0.000271 llm_in=0 llm_out=0 emb_in=13531
+2026-03-24 02:47:49 | INFO     | graphdev.http | POST /api/repos/25b59a9b-6c92-4b50-941f-f988d19004fa/enrich 200 8507ms
+2026-03-24 02:48:34 | INFO     | graphdev.llm | generated 2 descriptions in 1 batches
+2026-03-24 02:48:35 | INFO     | graphdev.embedding | generated 2 embeddings in 1 batches
+2026-03-24 02:48:35 | INFO     | graphdev.analysis | enriched 2 new/modified units for MR overlay
+2026-03-24 02:48:35 | INFO     | graphdev.cost | workflow=analyze_mr repo=25b59a9b-6c92-4b50-941f-f988d19004fa duration=1.7s cost=$0.000531 llm_in=245 llm_out=77 emb_in=51
+2026-03-24 02:48:35 | INFO     | graphdev.http | POST /api/repos/25b59a9b-6c92-4b50-941f-f988d19004fa/analyze-mr 200 1726ms
+2026-03-24 02:49:09 | INFO     | graphdev.llm | generated 2 descriptions in 1 batches
+2026-03-24 02:49:09 | INFO     | graphdev.embedding | generated 2 embeddings in 1 batches
+2026-03-24 02:49:09 | INFO     | graphdev.analysis | enriched 2 new/modified units for MR overlay
+2026-03-24 02:49:09 | INFO     | graphdev.cost | workflow=analyze_mr repo=25b59a9b-6c92-4b50-941f-f988d19004fa duration=1.8s cost=$0.000549 llm_in=245 llm_out=81 emb_in=55
+2026-03-24 02:49:09 | INFO     | graphdev.http | POST /api/repos/25b59a9b-6c92-4b50-941f-f988d19004fa/analyze-mr 200 1759ms
+2026-03-24 02:49:28 | INFO     | graphdev.http | GET /api/repos/25b59a9b-6c92-4b50-941f-f988d19004fa/costs 200 2ms
+2026-03-24 03:06:21 | INFO     | graphdev.http | POST /api/repos 401 1ms
+2026-03-24 03:06:22 | INFO     | graphdev.http | POST /api/repos 403 1ms
+2026-03-24 03:06:22 | INFO     | graphdev.http | GET /api/auth/verify 200 1ms
+2026-03-24 03:06:23 | INFO     | graphdev.http | GET /api/repos 200 4ms
+2026-03-24 03:06:35 | INFO     | graphdev.http | GET /api/auth/verify 403 0ms
+2026-03-24 03:06:41 | INFO     | graphdev.http | GET /api/auth/verify 200 0ms
+2026-03-24 03:06:56 | INFO     | graphdev.http | POST /api/repos 200 784ms
+2026-03-24 03:06:56 | INFO     | graphdev.ingest | ingesting 11 commits for repo=772ed645-2523-4882-bb21-9b801551987c
+2026-03-24 03:06:56 | INFO     | graphdev.ingest | commit 1/11 sha=40711965 units=4 edges=1
+2026-03-24 03:06:56 | INFO     | graphdev.ingest | commit 2/11 sha=17498e6b units=42 edges=37
+2026-03-24 03:06:56 | INFO     | graphdev.ingest | commit 3/11 sha=b2ee62b2 units=62 edges=70
+2026-03-24 03:06:56 | INFO     | graphdev.ingest | commit 4/11 sha=9ca7e6d4 units=93 edges=131
+2026-03-24 03:06:56 | INFO     | graphdev.ingest | commit 5/11 sha=ff722e40 units=131 edges=199
+2026-03-24 03:06:57 | INFO     | graphdev.ingest | commit 6/11 sha=9353d213 units=154 edges=273
+2026-03-24 03:06:57 | INFO     | graphdev.ingest | commit 7/11 sha=4dc12ca6 units=176 edges=316
+2026-03-24 03:06:57 | INFO     | graphdev.ingest | commit 8/11 sha=c6cbdcdc units=190 edges=345
+2026-03-24 03:06:58 | INFO     | graphdev.ingest | commit 9/11 sha=ae5d2d59 units=204 edges=359
+2026-03-24 03:06:58 | INFO     | graphdev.ingest | commit 10/11 sha=631baab5 units=219 edges=388
+2026-03-24 03:06:59 | INFO     | graphdev.ingest | commit 11/11 sha=0fb4d740 units=232 edges=412
+2026-03-24 03:06:59 | INFO     | graphdev.http | POST /api/repos/772ed645-2523-4882-bb21-9b801551987c/ingest 200 3259ms
+2026-03-24 03:07:02 | INFO     | graphdev.enrich | starting enrichment for repo=772ed645-2523-4882-bb21-9b801551987c
+2026-03-24 03:07:14 | INFO     | graphdev.llm | generated 235 descriptions in 17 batches
+2026-03-24 03:07:15 | INFO     | graphdev.enrich | descriptions: 328 unique hashes described
+2026-03-24 03:07:16 | INFO     | graphdev.embedding | generated 328 embeddings in 2 batches
+2026-03-24 03:07:16 | INFO     | graphdev.enrich | embeddings: 328 vectors generated
+2026-03-24 03:07:16 | INFO     | graphdev.enrich | clustering: 7 clusters found
+2026-03-24 03:07:20 | INFO     | graphdev.enrich | layout: 1507 units positioned
+2026-03-24 03:07:20 | INFO     | graphdev.cost | workflow=enrich repo=772ed645-2523-4882-bb21-9b801551987c duration=17.0s cost=$0.152835 llm_in=103549 llm_out=16645 emb_in=13531
+2026-03-24 03:07:20 | INFO     | graphdev.http | POST /api/repos/772ed645-2523-4882-bb21-9b801551987c/enrich 200 20658ms
+2026-03-24 03:07:20 | INFO     | graphdev.http | GET /api/repos 200 1ms

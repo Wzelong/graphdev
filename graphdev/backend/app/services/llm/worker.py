@@ -1,22 +1,23 @@
-"""Async parallel worker pool with batched structured output."""
-
 from __future__ import annotations
 
 import asyncio
+import logging
 import math
-import time
 from typing import TYPE_CHECKING
 
 from openai import AsyncOpenAI
 from pydantic import BaseModel
 
 from app.core.config import OPENAI_API_KEY
+from app.services.cost import record_usage
 from app.services.llm.prompt import SYSTEM_PROMPT, build_batch_prompt
 
 if TYPE_CHECKING:
     from app.services.parser.types import ParsedUnit
 
-DEFAULT_MODEL = "gpt-4.1-mini"
+logger = logging.getLogger("graphdev.llm")
+
+DEFAULT_MODEL = "gpt-5.4-mini"
 DEFAULT_MAX_WORKERS = 15
 DEFAULT_BATCH_MIN = 5
 DEFAULT_BATCH_MAX = 20
@@ -76,6 +77,8 @@ async def _describe_batch(
             input=[{"role": "user", "content": prompt}],
             text_format=BatchResult,
         )
+        if response.usage:
+            record_usage(model, response.usage.input_tokens, response.usage.output_tokens)
 
         parsed: BatchResult | None = None
         for output in response.output:
@@ -131,8 +134,9 @@ async def generate_descriptions(
                 descriptions[qualname] = desc
 
     if errors:
-        print(f"[LLM] {len(errors)} batch errors out of {len(batches)} batches:")
+        logger.error(f"{len(errors)} batch errors out of {len(batches)} batches")
         for err in errors[:5]:
-            print(f"  - {err}")
+            logger.error(f"  {err}")
 
+    logger.info(f"generated {len(descriptions)} descriptions in {len(batches)} batches")
     return descriptions

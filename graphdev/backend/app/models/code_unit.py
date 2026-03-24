@@ -20,3 +20,5 @@ class CodeUnit(SQLModel, table=True):
     source_text: str = Field(description="Raw source code of the symbol")
     llm_description: str | None = Field(default=None, description="LLM-generated summary of this unit")
     embedding_id: str | None = Field(default=None, foreign_key="embeddingrecord.id", description="Associated embedding record")
+    x: float = Field(default=0.0, description="2D layout x-coordinate from UMAP projection")
+    y: float = Field(default=0.0, description="2D layout y-coordinate from UMAP projection")

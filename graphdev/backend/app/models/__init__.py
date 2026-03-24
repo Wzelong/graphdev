@@ -4,6 +4,7 @@ from app.models.embedding import EmbeddingRecord
 from app.models.graph import GraphEdge
 from app.models.repo import Repo
 from app.models.snapshot import ProjectGraphSnapshot
+from app.models.workflow_cost import WorkflowCost
 
 __all__ = [
     "ClusterMember",
@@ -13,4 +14,5 @@ __all__ = [
     "GraphEdge",
     "ProjectGraphSnapshot",
     "Repo",
+    "WorkflowCost",
 ]

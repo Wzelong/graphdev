@@ -1,12 +1,14 @@
-"""Async batched embedding generation using OpenAI's embedding API."""
-
 from __future__ import annotations
 
 import asyncio
+import logging
 
 from openai import AsyncOpenAI
 
 from app.core.config import OPENAI_API_KEY
+from app.services.cost import record_usage
+
+logger = logging.getLogger("graphdev.embedding")
 
 DEFAULT_MODEL = "text-embedding-3-small"
 DEFAULT_DIMENSIONS = 768
@@ -29,6 +31,8 @@ async def _embed_batch(
             model=model,
             dimensions=dimensions,
         )
+        if response.usage:
+            record_usage(model, response.usage.prompt_tokens)
         return [
             (qualnames[item.index], item.embedding)
             for item in response.data
@@ -90,8 +94,9 @@ async def generate_embeddings(
                 embeddings[qualname] = vector
 
     if errors:
-        print(f"[Embedding] {len(errors)} batch errors out of {len(tasks)} batches:")
+        logger.error(f"{len(errors)} batch errors out of {len(tasks)} batches")
         for err in errors[:5]:
-            print(f"  - {err}")
+            logger.error(f"  {err}")
 
+    logger.info(f"generated {len(embeddings)} embeddings in {len(tasks)} batches")
     return embeddings
