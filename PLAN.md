@@ -1,6 +1,6 @@
 # Plan
 
-## Phase 1: GraphDev Backend API
+## Phase 1: GraphDev Backend API (Completed)
 
 1. **API endpoints** -- REST routes for repo registration, ingestion trigger, MR analysis, and graph data serving
 2. **Clustering** -- K-means on existing embeddings to group CodeUnits into subsystems
