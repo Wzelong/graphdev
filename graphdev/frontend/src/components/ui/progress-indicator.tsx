@@ -16,7 +16,7 @@ interface ProgressProfile {
 
 const PROFILES: Record<string, ProgressProfile> = {
   "repo-add": {
-    estimatedMs: 30000,
+    estimatedMs: 90000,
     stages: [
       { at: 0, message: "Cloning repository..." },
       { at: 15, message: "Parsing codebase..." },

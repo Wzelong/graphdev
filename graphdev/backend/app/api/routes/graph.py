@@ -4,6 +4,8 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlmodel import Session, select
 
 from app.core.database import get_session
+from sqlalchemy import func
+
 from app.models import (
     ClusterMember,
     CodeUnit,
@@ -59,14 +61,34 @@ def list_snapshots(repo_id: str, session: Session = Depends(get_session)):
     snaps = session.exec(
         select(ProjectGraphSnapshot)
         .where(ProjectGraphSnapshot.repo_id == repo_id)
-        .order_by(ProjectGraphSnapshot.created_at.asc())
+        .order_by(ProjectGraphSnapshot.commit_time.asc())
     ).all()
+
+    snap_ids = [s.id for s in snaps]
+    unit_counts: dict[str, int] = {}
+    edge_counts: dict[str, int] = {}
+    if snap_ids:
+        for sid, cnt in session.exec(
+            select(CodeUnit.snapshot_id, func.count()).where(CodeUnit.snapshot_id.in_(snap_ids)).group_by(CodeUnit.snapshot_id)
+        ):
+            unit_counts[sid] = cnt
+        for sid, cnt in session.exec(
+            select(GraphEdge.snapshot_id, func.count()).where(GraphEdge.snapshot_id.in_(snap_ids)).group_by(GraphEdge.snapshot_id)
+        ):
+            edge_counts[sid] = cnt
+
     return [
         SnapshotSummary(
             id=s.id,
             commit_sha=s.commit_sha,
+            commit_message=s.commit_message,
+            commit_time=s.commit_time.isoformat(),
             branch_name=s.branch_name,
-            created_at=s.created_at.isoformat(),
+            unit_count=unit_counts.get(s.id, 0),
+            edge_count=edge_counts.get(s.id, 0),
+            units_added=s.units_added,
+            units_modified=s.units_modified,
+            units_removed=s.units_removed,
         )
         for s in snaps
     ]
@@ -106,8 +128,11 @@ def get_graph(
             end_line=u.end_line,
             llm_description=u.llm_description,
             cluster_label=cluster_labels.get(u.id),
-            x=u.x,
-            y=u.y,
+            x2d=u.x2d,
+            y2d=u.y2d,
+            x3d=u.x3d,
+            y3d=u.y3d,
+            z3d=u.z3d,
         )
         for u in units
     ]

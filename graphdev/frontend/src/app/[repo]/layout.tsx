@@ -36,7 +36,7 @@ export default async function RepoLayout({
   return (
     <>
       <AppHeader repo={repo} repos={repos} />
-      <div className="pt-11 md:pt-12 lg:pt-[54px]">{children}</div>
+      <div className="pt-11">{children}</div>
     </>
   )
 }

@@ -10,8 +10,8 @@ import { Logo } from "@/components/logo"
 import { apiFetch, getApiKey } from "@/lib/api"
 
 export default function NewRepoPage() {
-  const [name, setName] = useState("")
-  const [url, setUrl] = useState("")
+  const [name, setName] = useState("pulse")
+  const [url, setUrl] = useState("https://gitlab.com/zelong1222/pulse.git")
   const [loading, setLoading] = useState(false)
   const [complete, setComplete] = useState(false)
   const [repoId, setRepoId] = useState<string | null>(null)
@@ -86,7 +86,7 @@ export default function NewRepoPage() {
               Add a repository
             </h1>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              Turn a codebase into a semantic graph that reveals
+              Turn a codespace into a semantic graph that reveals
               <br className="hidden sm:block" />
               how your code connects, clusters, and evolves.
             </p>

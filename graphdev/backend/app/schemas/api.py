@@ -14,13 +14,20 @@ class RepoOut(BaseModel):
     id: str
     name: str
     remote_url: str | None
+    welcome_message: str | None = None
 
 
 class SnapshotSummary(BaseModel):
     id: str
     commit_sha: str
+    commit_message: str
+    commit_time: str
     branch_name: str | None
-    created_at: str
+    unit_count: int = 0
+    edge_count: int = 0
+    units_added: int = 0
+    units_modified: int = 0
+    units_removed: int = 0
 
 
 class IngestResult(BaseModel):
@@ -39,8 +46,11 @@ class CodeUnitOut(BaseModel):
     end_line: int
     llm_description: str | None
     cluster_label: str | None = None
-    x: float = 0.0
-    y: float = 0.0
+    x2d: float = 0.0
+    y2d: float = 0.0
+    x3d: float = 0.0
+    y3d: float = 0.0
+    z3d: float = 0.0
 
 
 class GraphEdgeOut(BaseModel):
@@ -111,8 +121,11 @@ class OverlayNode(BaseModel):
     file_path: str
     kind: str
     runtime: str
-    x: float = 0.0
-    y: float = 0.0
+    x2d: float = 0.0
+    y2d: float = 0.0
+    x3d: float = 0.0
+    y3d: float = 0.0
+    z3d: float = 0.0
     llm_description: str | None = None
     cluster_label: str | None = None
     impact_status: str  # changed | added | deleted | ripple | unaffected
@@ -132,3 +145,66 @@ class ImpactReport(BaseModel):
     suggested_labels: list[str]
     graph_diff: GraphDiffOut
     overlay_graph: OverlayGraph | None = None
+
+
+class SearchRequest(BaseModel):
+    query: str
+    snapshot_id: str | None = None
+    top_k: int = 10
+
+
+class SearchNeighbor(BaseModel):
+    id: str
+    qualname: str
+    symbol_name: str
+    kind: str
+    llm_description: str | None = None
+    edge_type: str
+    direction: str
+
+
+class SearchResult(BaseModel):
+    id: str
+    qualname: str
+    symbol_name: str
+    file_path: str
+    kind: str
+    llm_description: str | None = None
+    similarity: float
+    neighbors: list[SearchNeighbor]
+
+
+class SearchResponse(BaseModel):
+    results: list[SearchResult]
+
+
+class TraverseRequest(BaseModel):
+    seed_ids: list[str]
+    mode: str = "connect"
+    snapshot_id: str | None = None
+    max_depth: int = 3
+    max_nodes: int = 30
+    direction: str = "both"
+
+
+class TraverseNode(BaseModel):
+    id: str
+    qualname: str
+    symbol_name: str
+    file_path: str
+    kind: str
+    llm_description: str | None = None
+    is_seed: bool = False
+
+
+class TraverseEdge(BaseModel):
+    source_id: str
+    target_id: str
+    source_qualname: str
+    target_qualname: str
+    edge_type: str
+
+
+class TraverseResponse(BaseModel):
+    nodes: list[TraverseNode]
+    edges: list[TraverseEdge]

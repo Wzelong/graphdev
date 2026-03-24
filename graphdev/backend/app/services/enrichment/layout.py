@@ -1,17 +1,3 @@
-"""Compute 2D positions for all CodeUnits using UMAP projection.
-
-Strategy: fit on latest snapshot, transform all.
-
-The UMAP model is trained on the latest (most complete) snapshot's vectors,
-establishing a stable 2D coordinate space. Historical snapshots are then
-projected into this same space using reducer.transform().
-
-Because positions are assigned by code_hash, the same code unit gets the
-same (x, y) in every snapshot it appears in. This ensures the history slider
-shows smooth evolution: units hold position, new ones appear at their
-semantic location, deleted ones disappear without disturbing the layout.
-"""
-
 from __future__ import annotations
 
 import joblib
@@ -25,21 +11,43 @@ from app.models import CodeUnit, ProjectGraphSnapshot
 UMAP_RANDOM_STATE = 42
 
 
+def _fit_and_project(
+    fit_matrix: np.ndarray,
+    fit_hashes: list[str],
+    historical_only: list[str],
+    vectors: dict[str, list[float]],
+    n_components: int,
+    repo_id: str,
+) -> dict[str, tuple[float, ...]]:
+    n_neighbors = min(15, len(fit_matrix) - 1)
+    reducer = umap.UMAP(
+        n_components=n_components,
+        random_state=UMAP_RANDOM_STATE,
+        n_neighbors=n_neighbors,
+    )
+    fit_coords = reducer.fit_transform(fit_matrix)
+
+    DATA_DIR.mkdir(exist_ok=True)
+    joblib.dump(reducer, DATA_DIR / f"reducer_{n_components}d_{repo_id}.pkl")
+
+    hash_to_pos: dict[str, tuple[float, ...]] = {}
+    for i, ch in enumerate(fit_hashes):
+        hash_to_pos[ch] = tuple(float(v) for v in fit_coords[i])
+
+    if historical_only:
+        hist_matrix = np.array([vectors[ch] for ch in historical_only])
+        hist_coords = reducer.transform(hist_matrix)
+        for i, ch in enumerate(historical_only):
+            hash_to_pos[ch] = tuple(float(v) for v in hist_coords[i])
+
+    return hash_to_pos
+
+
 def compute_layout(
     repo_id: str,
     vectors: dict[str, list[float]],
     session: Session,
 ) -> int:
-    """Compute and persist 2D positions for all CodeUnits across all snapshots.
-
-    Args:
-        repo_id: The repo whose snapshots to lay out.
-        vectors: {code_hash: vector} mapping covering all units.
-        session: DB session.
-
-    Returns:
-        Number of CodeUnit rows updated with positions.
-    """
     snapshots = session.exec(
         select(ProjectGraphSnapshot)
         .where(ProjectGraphSnapshot.repo_id == repo_id)
@@ -53,7 +61,6 @@ def compute_layout(
         select(CodeUnit).where(CodeUnit.snapshot_id == latest.id)
     ).all()
 
-    # Collect vectors for units in the latest snapshot
     fit_hashes: list[str] = []
     fit_rows: list[list[float]] = []
     for u in latest_units:
@@ -66,24 +73,6 @@ def compute_layout(
 
     fit_matrix = np.array(fit_rows)
 
-    # Fit UMAP on latest snapshot's vectors
-    n_neighbors = min(15, len(fit_matrix) - 1)
-    reducer = umap.UMAP(
-        n_components=2,
-        random_state=UMAP_RANDOM_STATE,
-        n_neighbors=n_neighbors,
-    )
-    fit_coords = reducer.fit_transform(fit_matrix)
-
-    DATA_DIR.mkdir(exist_ok=True)
-    joblib.dump(reducer, DATA_DIR / f"reducer_{repo_id}.pkl")
-
-    # Map code_hash → (x, y) from the fit
-    hash_to_pos: dict[str, tuple[float, float]] = {}
-    for i, ch in enumerate(fit_hashes):
-        hash_to_pos[ch] = (float(fit_coords[i][0]), float(fit_coords[i][1]))
-
-    # Find code_hashes that only exist in historical snapshots (deleted before latest)
     all_hashes_in_history: set[str] = set()
     for snap in snapshots[:-1]:
         hist_units = session.exec(
@@ -95,27 +84,28 @@ def compute_layout(
 
     historical_only = [
         ch for ch in all_hashes_in_history
-        if ch not in hash_to_pos and ch in vectors
+        if ch not in set(fit_hashes) and ch in vectors
     ]
 
-    # Project historical-only units into the same 2D space
-    if historical_only:
-        hist_matrix = np.array([vectors[ch] for ch in historical_only])
-        hist_coords = reducer.transform(hist_matrix)
-        for i, ch in enumerate(historical_only):
-            hash_to_pos[ch] = (float(hist_coords[i][0]), float(hist_coords[i][1]))
+    pos_2d = _fit_and_project(fit_matrix, fit_hashes, historical_only, vectors, 2, repo_id)
+    pos_3d = _fit_and_project(fit_matrix, fit_hashes, historical_only, vectors, 3, repo_id)
 
-    # Write positions to all CodeUnit rows across all snapshots
     updated = 0
     for snap in snapshots:
         snap_units = session.exec(
             select(CodeUnit).where(CodeUnit.snapshot_id == snap.id)
         ).all()
         for u in snap_units:
-            pos = hash_to_pos.get(u.code_hash)
-            if pos:
-                u.x = pos[0]
-                u.y = pos[1]
+            p2 = pos_2d.get(u.code_hash)
+            p3 = pos_3d.get(u.code_hash)
+            if p2 or p3:
+                if p2:
+                    u.x2d = p2[0]
+                    u.y2d = p2[1]
+                if p3:
+                    u.x3d = p3[0]
+                    u.y3d = p3[1]
+                    u.z3d = p3[2]
                 session.add(u)
                 updated += 1
 

@@ -23,7 +23,7 @@ def discover_files(repo_root: str) -> list[str]:
         for f in filenames:
             if f.endswith((".ts", ".tsx")) and not f.endswith(".d.ts"):
                 abs_path = os.path.join(dirpath, f)
-                rel_path = os.path.relpath(abs_path, repo_root)
+                rel_path = os.path.relpath(abs_path, repo_root).replace("\\", "/")
                 files.append(rel_path)
     return files
 

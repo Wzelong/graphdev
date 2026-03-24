@@ -18,13 +18,13 @@ interface AppHeaderProps {
 
 export function AppHeader({ repo, repos }: AppHeaderProps) {
   return (
-    <header className="fixed top-0 left-0 right-0 h-11 md:h-12 lg:h-[54px] border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 flex items-center z-50">
-      <div className="w-11 md:w-10 lg:w-11 flex items-center justify-center">
+    <header className="fixed top-0 left-0 right-0 h-11 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 flex items-center z-50">
+      <div className="w-11 flex items-center justify-center">
         <Link href="/">
           <Logo
             width={28}
             height={28}
-            className="cursor-pointer w-[18px] h-[18px] md:w-5 md:h-5 lg:w-[28px] lg:h-[28px]"
+            className="cursor-pointer w-[26px] h-[26px]"
           />
         </Link>
       </div>

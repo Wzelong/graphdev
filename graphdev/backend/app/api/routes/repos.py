@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import logging
 import subprocess
+from datetime import datetime, timezone
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -26,7 +27,7 @@ def _repo_dir(repo_id: str) -> Path:
 @router.get("", response_model=list[RepoOut])
 def list_repos(session: Session = Depends(get_session)):
     repos = session.exec(select(Repo)).all()
-    return [RepoOut(id=r.id, name=r.name, remote_url=r.remote_url) for r in repos]
+    return [RepoOut(id=r.id, name=r.name, remote_url=r.remote_url, welcome_message=r.welcome_message) for r in repos]
 
 
 def _git(repo_dir: Path, *args: str) -> str:
@@ -42,6 +43,9 @@ def _git(repo_dir: Path, *args: str) -> str:
 
 @router.post("", response_model=RepoOut)
 def create_repo(body: RepoCreate, session: Session = Depends(get_session), _: None = Depends(require_api_key)):
+    existing = session.exec(select(Repo).where(Repo.remote_url == body.url)).first()
+    if existing:
+        raise HTTPException(409, "Repository already exists")
     repo = Repo(name=body.name, remote_url=body.url)
     dest = _repo_dir(repo.id)
     dest.parent.mkdir(parents=True, exist_ok=True)
@@ -54,7 +58,7 @@ def create_repo(body: RepoCreate, session: Session = Depends(get_session), _: No
     session.add(repo)
     session.commit()
     session.refresh(repo)
-    return RepoOut(id=repo.id, name=repo.name, remote_url=repo.remote_url)
+    return RepoOut(id=repo.id, name=repo.name, remote_url=repo.remote_url, welcome_message=repo.welcome_message)
 
 
 @router.post("/{repo_id}/ingest", response_model=IngestResult)
@@ -102,13 +106,31 @@ def ingest_repo(repo_id: str, session: Session = Depends(get_session), _: None =
     for sha in shas:
         _git(repo_dir, "checkout", sha, "--quiet")
 
+        commit_message = _git(repo_dir, "log", "-1", "--format=%s", sha)
+        commit_time_str = _git(repo_dir, "log", "-1", "--format=%aI", sha)
+        commit_time = datetime.fromisoformat(commit_time_str).astimezone(timezone.utc)
+
         parsed_units, parsed_edges = parse_project(str(repo_dir))
+
+        new_qualnames: dict[str, str] = {}
+        for pu in parsed_units:
+            new_qualnames[pu.qualname] = pu.code_hash
+
+        prev_qualname_hashes: dict[str, str] = {qn: u.code_hash for qn, u in prev_units.items()}
+        units_added = len([qn for qn in new_qualnames if qn not in prev_qualname_hashes])
+        units_removed = len([qn for qn in prev_qualname_hashes if qn not in new_qualnames])
+        units_modified = len([qn for qn in new_qualnames if qn in prev_qualname_hashes and new_qualnames[qn] != prev_qualname_hashes[qn]])
 
         snapshot = ProjectGraphSnapshot(
             repo_id=repo_id,
             commit_sha=sha,
+            commit_message=commit_message,
+            commit_time=commit_time,
             parent_snapshot_id=parent_id,
             branch_name="main",
+            units_added=units_added,
+            units_modified=units_modified,
+            units_removed=units_removed,
         )
         session.add(snapshot)
         session.flush()
@@ -170,7 +192,7 @@ def ingest_repo(repo_id: str, session: Session = Depends(get_session), _: None =
         parent_id = snapshot.id
         last_snapshot_id = snapshot.id
         created += 1
-        logger.info(f"commit {created}/{len(shas)} sha={sha[:8]} units={len(parsed_units)} edges={len(parsed_edges)}")
+        logger.info(f"commit {created}/{len(shas)} sha={sha[:8]} +{units_added} ~{units_modified} -{units_removed} units={len(parsed_units)} edges={len(parsed_edges)}")
 
     _git(repo_dir, "checkout", "main", "--quiet")
 

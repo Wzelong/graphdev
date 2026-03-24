@@ -111,11 +111,11 @@ def _resolve_specifier(
     for ext in _EXTENSIONS:
         candidate = abs_path + ext
         if os.path.isfile(candidate):
-            return os.path.relpath(candidate, repo_root)
+            return os.path.relpath(candidate, repo_root).replace("\\", "/")
 
     # Already has extension?
     if os.path.isfile(abs_path):
-        return os.path.relpath(abs_path, repo_root)
+        return os.path.relpath(abs_path, repo_root).replace("\\", "/")
 
     return None
 

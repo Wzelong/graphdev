@@ -25,6 +25,7 @@ export default function SetupPage() {
       if (res.ok) {
         localStorage.setItem("graphdev-api-key", key.trim())
         router.push("/new")
+        return
       } else if (res.status === 403) {
         setError("Invalid API key")
       } else {
@@ -32,9 +33,8 @@ export default function SetupPage() {
       }
     } catch {
       setError("Network error — is the backend running?")
-    } finally {
-      setLoading(false)
     }
+    setLoading(false)
   }
 
   return (

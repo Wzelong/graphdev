@@ -6,8 +6,10 @@ import logging
 import numpy as np
 from sqlmodel import Session, select
 
-from app.core.config import DATA_DIR
-from app.models import CodeUnit, ProjectGraphSnapshot
+from openai import AsyncOpenAI
+
+from app.core.config import DATA_DIR, OPENAI_API_KEY
+from app.models import CodeUnit, FeatureCluster, ClusterMember, ProjectGraphSnapshot, Repo
 from app.services.cost import persist_tracker, start_tracker
 from app.services.embedding.worker import generate_embeddings
 from app.services.enrichment.clustering import cluster_snapshot
@@ -53,6 +55,14 @@ async def enrich_repo(repo_id: str, session: Session) -> dict:
     if vectors:
         layout_count = compute_layout(repo_id, vectors, session)
     logger.info(f"layout: {layout_count} units positioned")
+
+    repo = session.get(Repo, repo_id)
+    if repo and latest:
+        welcome = await _generate_welcome(repo, latest, session)
+        repo.welcome_message = welcome
+        session.add(repo)
+        session.commit()
+        logger.info(f"welcome message generated ({len(welcome)} chars)")
 
     cost_record = persist_tracker(tracker, session)
 
@@ -110,3 +120,83 @@ async def _generate_all_embeddings(
         json.dump({h: i for i, h in enumerate(hashes)}, f)
 
     return vectors
+
+
+async def _generate_welcome(
+    repo: Repo,
+    snapshot: ProjectGraphSnapshot,
+    session: Session,
+) -> str:
+    units = session.exec(
+        select(CodeUnit).where(CodeUnit.snapshot_id == snapshot.id)
+    ).all()
+
+    clusters = session.exec(
+        select(FeatureCluster).where(FeatureCluster.snapshot_id == snapshot.id)
+    ).all()
+
+    unit_by_id = {u.id: u for u in units}
+
+    cluster_sections: list[str] = []
+    for c in clusters:
+        members = session.exec(
+            select(ClusterMember).where(ClusterMember.cluster_id == c.id)
+        ).all()
+        centroid = unit_by_id.get(c.centroid_unit_id) if c.centroid_unit_id else None
+        centroid_desc = centroid.llm_description if centroid and centroid.llm_description else ""
+        cluster_sections.append(
+            f"- {c.label} ({len(members)} units): {centroid_desc[:120]}" if centroid_desc
+            else f"- {c.label} ({len(members)} units)"
+        )
+
+    dirs: set[str] = set()
+    for u in units:
+        parts = u.file_path.split("/")
+        if len(parts) >= 2:
+            dirs.add(parts[0] + "/" + parts[1])
+
+    kind_counts: dict[str, int] = {}
+    for u in units:
+        kind_counts[u.kind] = kind_counts.get(u.kind, 0) + 1
+
+    prompt = f"""You are a senior engineer giving a new teammate a 10-second verbal overview of a codebase.
+
+Repository: **{repo.name}**
+
+Subsystems detected:
+{chr(10).join(cluster_sections) if cluster_sections else 'none'}
+
+Stats: {len(units)} symbols ({', '.join(f'{v} {k}s' for k, v in sorted(kind_counts.items(), key=lambda x: -x[1]))})
+
+Rules:
+- Write 2 sentences MAX. Say what the app IS and what its main user flows are.
+- DO NOT mention file paths, directories, folder structure, tech stack, or framework names.
+- DO NOT say "this codebase" or "organized around". Just describe the product.
+- Then output a :::actions block with exactly 3 prompts.
+
+Format (output NOTHING else):
+
+<2 sentences about what the app does>
+
+:::actions
+["prompt 1", "prompt 2", "prompt 3"]
+:::
+
+Prompt rules:
+- Reference actual features from the subsystems above (e.g. "task", "auth", "notification")
+- Under 8 words each
+- Questions end with "?", commands have no punctuation
+- Examples: "How does task creation work?", "What connects to auth?", "Trace the notification flow"
+- No generic prompts """
+
+    from app.services.cost import record_usage
+
+    client = AsyncOpenAI(api_key=OPENAI_API_KEY)
+    response = await client.responses.create(
+        model="gpt-5.4-mini",
+        input=[{"role": "user", "content": prompt}],
+    )
+    if response.usage:
+        record_usage("gpt-5.4-mini", response.usage.input_tokens, response.usage.output_tokens)
+
+    return response.output_text.strip()

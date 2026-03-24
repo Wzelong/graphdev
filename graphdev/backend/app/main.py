@@ -10,6 +10,7 @@ from app.api.routes.auth import router as auth_router
 from app.api.routes.graph import router as graph_router
 from app.api.routes.health import router as health_router
 from app.api.routes.repos import router as repos_router
+from app.api.routes.search import router as search_router
 from app.core.database import init_db
 from app.core.logging import setup_logging
 
@@ -23,6 +24,7 @@ app.include_router(auth_router)
 app.include_router(repos_router)
 app.include_router(graph_router)
 app.include_router(analysis_router)
+app.include_router(search_router)
 app.include_router(admin_router)
 
 

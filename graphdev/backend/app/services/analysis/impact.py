@@ -83,11 +83,13 @@ def _parse_changed_files(
 async def _enrich_new_units(
     units: list[ParsedUnit],
     repo_id: str,
-) -> dict[str, tuple[str, float, float]]:
+) -> dict[str, tuple[str, float, float, float, float, float]]:
     """Generate descriptions, embeddings, and positions for new/modified units.
 
-    Returns: {qualname: (description, x, y)}
+    Returns: {qualname: (description, x2d, y2d, x3d, y3d, z3d)}
     """
+    zeros = (0.0, 0.0, 0.0, 0.0, 0.0)
+
     if not units:
         return {}
 
@@ -103,23 +105,36 @@ async def _enrich_new_units(
     }
 
     if not desc_for_embedding:
-        return {qn: (desc, 0.0, 0.0) for qn, desc in descriptions.items()}
+        return {qn: (desc, *zeros) for qn, desc in descriptions.items()}
 
     vectors = await generate_embeddings(desc_for_embedding)
 
-    reducer_path = DATA_DIR / f"reducer_{repo_id}.pkl"
-    if reducer_path.exists() and vectors:
-        reducer = joblib.load(reducer_path)
+    reducer_2d_path = DATA_DIR / f"reducer_2d_{repo_id}.pkl"
+    reducer_3d_path = DATA_DIR / f"reducer_3d_{repo_id}.pkl"
+
+    if vectors and reducer_2d_path.exists():
         qualnames = list(vectors.keys())
         matrix = np.array([vectors[qn] for qn in qualnames])
-        coords = reducer.transform(matrix)
 
-        result: dict[str, tuple[str, float, float]] = {}
+        reducer_2d = joblib.load(reducer_2d_path)
+        coords_2d = reducer_2d.transform(matrix)
+
+        coords_3d = None
+        if reducer_3d_path.exists():
+            reducer_3d = joblib.load(reducer_3d_path)
+            coords_3d = reducer_3d.transform(matrix)
+
+        result: dict[str, tuple[str, float, float, float, float, float]] = {}
         for i, qn in enumerate(qualnames):
-            result[qn] = (descriptions.get(qn, ""), float(coords[i][0]), float(coords[i][1]))
+            x2d, y2d = float(coords_2d[i][0]), float(coords_2d[i][1])
+            if coords_3d is not None:
+                x3d, y3d, z3d = float(coords_3d[i][0]), float(coords_3d[i][1]), float(coords_3d[i][2])
+            else:
+                x3d, y3d, z3d = 0.0, 0.0, 0.0
+            result[qn] = (descriptions.get(qn, ""), x2d, y2d, x3d, y3d, z3d)
         return result
 
-    return {qn: (descriptions.get(qn, ""), 0.0, 0.0) for qn in desc_for_embedding}
+    return {qn: (descriptions.get(qn, ""), *zeros) for qn in desc_for_embedding}
 
 
 async def analyze_mr(
@@ -394,7 +409,7 @@ def _build_overlay_graph(
     added_qualnames: set[str],
     removed_qualnames: set[str],
     ripple_qualnames: set[str],
-    enriched: dict[str, tuple[str, float, float]],
+    enriched: dict[str, tuple[str, float, float, float, float, float]],
     new_edge_set: set[tuple[str, str, str]],
 ) -> OverlayGraph:
     nodes: list[OverlayNode] = []
@@ -411,11 +426,11 @@ def _build_overlay_graph(
             status = "unaffected"
 
         if status == "changed" and qn in enriched:
-            desc, x, y = enriched[qn]
+            desc, x2d, y2d, x3d, y3d, z3d = enriched[qn]
         else:
             desc = u.llm_description
-            x = u.x
-            y = u.y
+            x2d, y2d = u.x2d, u.y2d
+            x3d, y3d, z3d = u.x3d, u.y3d, u.z3d
 
         nodes.append(OverlayNode(
             id=u.id,
@@ -424,8 +439,11 @@ def _build_overlay_graph(
             file_path=u.file_path,
             kind=u.kind,
             runtime=u.runtime,
-            x=x,
-            y=y,
+            x2d=x2d,
+            y2d=y2d,
+            x3d=x3d,
+            y3d=y3d,
+            z3d=z3d,
             llm_description=desc,
             cluster_label=cluster_map.get(u.id),
             impact_status=status,
@@ -434,9 +452,9 @@ def _build_overlay_graph(
     for qn in added_qualnames:
         pu = new_units_by_qualname[qn]
         if qn in enriched:
-            desc, x, y = enriched[qn]
+            desc, x2d, y2d, x3d, y3d, z3d = enriched[qn]
         else:
-            desc, x, y = None, 0.0, 0.0
+            desc, x2d, y2d, x3d, y3d, z3d = None, 0.0, 0.0, 0.0, 0.0, 0.0
 
         nodes.append(OverlayNode(
             id=f"mr-{pu.qualname}",
@@ -445,8 +463,11 @@ def _build_overlay_graph(
             file_path=pu.file_path,
             kind=pu.kind,
             runtime=pu.runtime,
-            x=x,
-            y=y,
+            x2d=x2d,
+            y2d=y2d,
+            x3d=x3d,
+            y3d=y3d,
+            z3d=z3d,
             llm_description=desc,
             cluster_label=None,
             impact_status="added",
