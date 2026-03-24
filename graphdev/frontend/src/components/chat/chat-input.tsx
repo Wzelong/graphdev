@@ -1,19 +1,20 @@
 "use client"
 
 import { useState, useRef, useCallback, useEffect, type KeyboardEvent } from "react"
-import { ArrowUp, Loader2 } from "lucide-react"
+import { ArrowUp } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 const MAX_HEIGHT = 120
 
 interface ChatInputProps {
+  value: string
+  onChange: (value: string) => void
   onSend: (message: string) => void
   isLoading?: boolean
   placeholder?: string
 }
 
-export function ChatInput({ onSend, isLoading = false, placeholder = "Ask about the codebase..." }: ChatInputProps) {
-  const [value, setValue] = useState("")
+export function ChatInput({ value, onChange, onSend, isLoading = false, placeholder = "Ask about the codebase..." }: ChatInputProps) {
   const [isMultiline, setIsMultiline] = useState(false)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
 
@@ -33,7 +34,7 @@ export function ChatInput({ onSend, isLoading = false, placeholder = "Ask about 
   const handleSend = useCallback(() => {
     const message = value.trim()
     if (!message || isLoading) return
-    setValue("")
+    onChange("")
     setIsMultiline(false)
     if (textareaRef.current) textareaRef.current.style.height = "auto"
     onSend(message)
@@ -60,7 +61,7 @@ export function ChatInput({ onSend, isLoading = false, placeholder = "Ask about 
         <textarea
           ref={textareaRef}
           value={value}
-          onChange={(e) => { setValue(e.target.value); resize() }}
+          onChange={(e) => { onChange(e.target.value); resize() }}
           onKeyDown={handleKeyDown}
           placeholder={placeholder}
           disabled={isLoading}
@@ -79,7 +80,7 @@ export function ChatInput({ onSend, isLoading = false, placeholder = "Ask about 
               : "cursor-not-allowed bg-muted text-muted-foreground",
           )}
         >
-          {isLoading ? <Loader2 className="size-4 animate-spin" /> : <ArrowUp className="size-4" />}
+          <ArrowUp className="size-4" />
         </button>
       </div>
     </div>

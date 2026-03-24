@@ -224,6 +224,9 @@ async def analyze_mr(
         new_adj[src].add(tgt)
         new_adj[tgt].add(src)
 
+    HUB_THRESHOLD = 0.15
+    hub_qualnames = {u.qualname for u in old_units if u.hub_score > HUB_THRESHOLD}
+
     ripple: dict[str, tuple[str, int]] = {}
     frontier = list(directly_changed)
     visited = set(directly_changed)
@@ -236,6 +239,8 @@ async def analyze_mr(
         for qn in frontier:
             for adj_source in [old_adj, new_adj]:
                 for neighbor in adj_source.get(qn, set()):
+                    if neighbor in hub_qualnames:
+                        continue
                     if neighbor not in visited and neighbor not in directly_changed:
                         visited.add(neighbor)
                         for src, tgt, et in old_edge_set | new_edge_set:

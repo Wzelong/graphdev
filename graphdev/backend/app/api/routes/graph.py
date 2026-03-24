@@ -128,6 +128,7 @@ def get_graph(
             end_line=u.end_line,
             llm_description=u.llm_description,
             cluster_label=cluster_labels.get(u.id),
+            hub_score=u.hub_score,
             x2d=u.x2d,
             y2d=u.y2d,
             x3d=u.x3d,

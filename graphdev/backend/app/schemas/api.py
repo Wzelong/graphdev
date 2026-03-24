@@ -46,6 +46,7 @@ class CodeUnitOut(BaseModel):
     end_line: int
     llm_description: str | None
     cluster_label: str | None = None
+    hub_score: float = 0.0
     x2d: float = 0.0
     y2d: float = 0.0
     x3d: float = 0.0
@@ -148,7 +149,8 @@ class ImpactReport(BaseModel):
 
 
 class SearchRequest(BaseModel):
-    query: str
+    query: str | None = None
+    queries: list[str] | None = None
     snapshot_id: str | None = None
     top_k: int = 10
 

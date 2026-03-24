@@ -38,10 +38,12 @@ def cluster_snapshot(
         select(CodeUnit).where(CodeUnit.snapshot_id == snapshot_id)
     ).all()
 
-    # Match units to their vectors via code_hash
+    HUB_CLUSTER_THRESHOLD = 0.3
     indexed_units: list[CodeUnit] = []
     matrix_rows: list[list[float]] = []
     for u in units:
+        if u.hub_score > HUB_CLUSTER_THRESHOLD:
+            continue
         vec = vectors.get(u.code_hash)
         if vec is not None:
             indexed_units.append(u)

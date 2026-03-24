@@ -9,7 +9,9 @@ from sqlmodel import Session, select
 from openai import AsyncOpenAI
 
 from app.core.config import DATA_DIR, OPENAI_API_KEY
-from app.models import CodeUnit, FeatureCluster, ClusterMember, ProjectGraphSnapshot, Repo
+from collections import Counter
+
+from app.models import CodeUnit, GraphEdge, FeatureCluster, ClusterMember, ProjectGraphSnapshot, Repo
 from app.services.cost import persist_tracker, start_tracker
 from app.services.embedding.worker import generate_embeddings
 from app.services.enrichment.clustering import cluster_snapshot
@@ -46,6 +48,15 @@ async def enrich_repo(repo_id: str, session: Session) -> dict:
         .order_by(ProjectGraphSnapshot.created_at.desc())
     ).first()
 
+    hub_count = 0
+    snapshots = session.exec(
+        select(ProjectGraphSnapshot)
+        .where(ProjectGraphSnapshot.repo_id == repo_id)
+    ).all()
+    for snap in snapshots:
+        hub_count += _compute_hub_scores(snap.id, session)
+    logger.info(f"hub scores: {hub_count} hub nodes detected")
+
     cluster_count = 0
     if latest and vectors:
         cluster_count = cluster_snapshot(latest.id, vectors, session)
@@ -79,6 +90,38 @@ async def enrich_repo(repo_id: str, session: Session) -> dict:
             "embedding_input": cost_record.embedding_input_tokens,
         },
     }
+
+
+HUB_THRESHOLD = 0.15
+
+
+def _compute_hub_scores(snapshot_id: str, session: Session) -> int:
+    edges = session.exec(
+        select(GraphEdge).where(GraphEdge.snapshot_id == snapshot_id)
+    ).all()
+    units = session.exec(
+        select(CodeUnit).where(CodeUnit.snapshot_id == snapshot_id)
+    ).all()
+
+    if not edges or not units:
+        return 0
+
+    in_degree: Counter[str] = Counter()
+    for e in edges:
+        in_degree[e.target_unit_id] += 1
+
+    max_deg = max(in_degree.values()) if in_degree else 1
+    hub_count = 0
+
+    for u in units:
+        score = in_degree.get(u.id, 0) / max_deg
+        u.hub_score = round(score, 4)
+        if score > HUB_THRESHOLD:
+            hub_count += 1
+        session.add(u)
+
+    session.commit()
+    return hub_count
 
 
 async def _generate_all_embeddings(

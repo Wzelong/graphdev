@@ -45,10 +45,10 @@ export function SnapshotBar({ repoId, snapshotId }: SnapshotBarProps) {
       .catch(() => {})
   }, [repoId, snapshotId])
 
-  if (!snap) return null
-
   return (
-    <div className="h-10 shrink-0 flex items-center gap-2.5 px-3 border-b">
+    <div className="shrink-0 flex items-center gap-2.5 px-3 border-b border-border h-[32px]">
+      {!snap ? null : (<>
+
       <span className="font-mono text-[10px] text-muted-foreground bg-muted px-1.5 py-0.5 rounded shrink-0">
         {snap.commit_sha.slice(0, 7)}
       </span>
@@ -58,6 +58,7 @@ export function SnapshotBar({ repoId, snapshotId }: SnapshotBarProps) {
       <span className="text-[11px] text-muted-foreground/50 shrink-0 ml-auto">
         {relativeTime(snap.commit_time)}
       </span>
+      </>)}
     </div>
   )
 }

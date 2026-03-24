@@ -61,9 +61,17 @@ def compute_layout(
         select(CodeUnit).where(CodeUnit.snapshot_id == latest.id)
     ).all()
 
+    HUB_LAYOUT_THRESHOLD = 0.3
+    hub_hashes: set[str] = set()
+    for u in latest_units:
+        if u.hub_score > HUB_LAYOUT_THRESHOLD:
+            hub_hashes.add(u.code_hash)
+
     fit_hashes: list[str] = []
     fit_rows: list[list[float]] = []
     for u in latest_units:
+        if u.code_hash in hub_hashes:
+            continue
         if u.code_hash in vectors and u.code_hash not in fit_hashes:
             fit_hashes.append(u.code_hash)
             fit_rows.append(vectors[u.code_hash])

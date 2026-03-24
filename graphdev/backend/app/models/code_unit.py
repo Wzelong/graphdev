@@ -23,3 +23,4 @@ class CodeUnit(SQLModel, table=True):
     x3d: float = Field(default=0.0)
     y3d: float = Field(default=0.0)
     z3d: float = Field(default=0.0)
+    hub_score: float = Field(default=0.0)

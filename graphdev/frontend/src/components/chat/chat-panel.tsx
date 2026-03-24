@@ -1,8 +1,9 @@
 "use client"
 
-import { useEffect, useRef, useState, useMemo } from "react"
+import { useEffect, useRef, useState, useMemo, useCallback } from "react"
 import { useChatStore, type Message } from "@/store/chat-store"
 import { parseContentBlocks } from "@/lib/parse-flow-blocks"
+import { streamChat } from "@/lib/chat-stream"
 import { cn } from "@/lib/utils"
 import { ChatInput } from "./chat-input"
 import { ChatMessage } from "./chat-message"
@@ -20,11 +21,17 @@ function createId() {
 export function ChatPanel({ repoId }: ChatPanelProps) {
   const chat = useChatStore((s) => s.chats[repoId])
   const addMessage = useChatStore((s) => s.addMessage)
+  const appendDelta = useChatStore((s) => s.appendDelta)
+  const addReasoningStep = useChatStore((s) => s.addReasoningStep)
+  const updateReasoningStep = useChatStore((s) => s.updateReasoningStep)
+  const setStreaming = useChatStore((s) => s.setStreaming)
   const setActiveFlow = useChatStore((s) => s.setActiveFlow)
+
   const scrollRef = useRef<HTMLDivElement>(null)
   const isNearBottomRef = useRef(true)
   const [welcomeLoaded, setWelcomeLoaded] = useState(false)
   const [animate, setAnimate] = useState(true)
+  const [inputValue, setInputValue] = useState("")
 
   useEffect(() => {
     if (chat || welcomeLoaded) return
@@ -77,8 +84,9 @@ export function ChatPanel({ repoId }: ChatPanelProps) {
     return actionBlock?.type === "actions" ? actionBlock.actions : []
   }, [chat?.messages])
 
-  const handleSend = (text: string) => {
+  const handleSend = useCallback(async (text: string) => {
     setAnimate(false)
+
     const userMsg: Message = {
       id: createId(),
       role: "user",
@@ -89,16 +97,119 @@ export function ChatPanel({ repoId }: ChatPanelProps) {
     }
     addMessage(repoId, userMsg)
 
+    const assistantMsgId = createId()
     const assistantMsg: Message = {
-      id: createId(),
+      id: assistantMsgId,
       role: "assistant",
-      blocks: [{ type: "text", text: "Chat backend not connected yet." }],
-      rawContent: "Chat backend not connected yet.",
+      blocks: [],
+      rawContent: "",
       reasoningSteps: [],
       timestamp: Date.now(),
     }
-    setTimeout(() => addMessage(repoId, assistantMsg), 500)
-  }
+    addMessage(repoId, assistantMsg)
+    setStreaming(repoId, true)
+
+    const MAX_HISTORY = 10
+    const allMessages = (chat?.messages ?? [])
+      .filter((m) => m.role === "user" || m.role === "assistant")
+      .map((m) => ({ role: m.role, content: m.rawContent }))
+    const history = allMessages.slice(-MAX_HISTORY)
+
+    let reasoningStepId: string | null = null
+    let reasoningText = ""
+    let stepCounter = 0
+    const toolIdMap: Record<string, string> = {}
+
+    await streamChat(repoId, text, history, {
+      onReasoning: (delta) => {
+        reasoningText += delta
+        if (!reasoningStepId) {
+          stepCounter++
+          reasoningStepId = `r-${assistantMsgId}-${stepCounter}`
+          const headerMatch = reasoningText.match(/\*\*(.+?)\*\*/)
+          addReasoningStep(repoId, assistantMsgId, {
+            id: reasoningStepId,
+            type: "thinking",
+            title: headerMatch?.[1] ?? "Thinking...",
+            content: reasoningText,
+            status: "running",
+          })
+        } else {
+          const headerMatch = reasoningText.match(/\*\*(.+?)\*\*/)
+          updateReasoningStep(repoId, assistantMsgId, reasoningStepId, {
+            title: headerMatch?.[1] ?? "Thinking...",
+            content: reasoningText,
+          })
+        }
+      },
+      onToolStart: (id, name, args) => {
+        if (reasoningStepId) {
+          updateReasoningStep(repoId, assistantMsgId, reasoningStepId, { status: "success" })
+          reasoningStepId = null
+          reasoningText = ""
+        }
+        stepCounter++
+        const stepId = `${id}-${assistantMsgId}-${stepCounter}`
+        const queries = (args as { queries?: string[] }).queries ?? []
+        const seedCount = ((args as { seed_ids?: string[] }).seed_ids ?? []).length
+        const mode = (args as { mode?: string }).mode ?? "connect"
+        const title = name === "vector_search"
+          ? `Searching ${queries.length} keyword${queries.length > 1 ? "s" : ""}`
+          : `${mode === "connect" ? "Connecting" : "Expanding"} ${seedCount} node${seedCount > 1 ? "s" : ""}`
+        toolIdMap[id] = stepId
+        let content = name === "vector_search"
+          ? queries.map(q => `- ${q}`).join("\n")
+          : ""
+        addReasoningStep(repoId, assistantMsgId, {
+          id: stepId,
+          type: "tool",
+          title,
+          content,
+          toolType: name as "vector_search" | "traverse",
+          status: "running",
+        })
+      },
+      onToolDone: (id, data) => {
+        const sid = toolIdMap[id] ?? id
+        const count = (data.count as number) ?? 0
+        const currentStep = chat?.messages.find(m => m.id === assistantMsgId)
+          ?.reasoningSteps.find(s => s.id === sid)
+        const existingContent = currentStep?.content ?? ""
+
+        let resultContent = existingContent
+        const summary = data.summary as { name: string; kind: string; sim: number }[] | undefined
+        const chains = data.chains as string[] | undefined
+
+        if (summary?.length) {
+          const lines = summary.map(s => `${s.name}  ${s.kind}  ${(s.sim * 100).toFixed(0)}%`)
+          resultContent += (existingContent ? "\n" : "") + lines.join("\n")
+        }
+        if (chains?.length) {
+          resultContent += (existingContent ? "\n" : "") + chains.join("\n")
+        }
+
+        updateReasoningStep(repoId, assistantMsgId, sid, {
+          status: "success",
+          resultCount: count,
+          content: resultContent,
+        })
+      },
+      onTextDelta: (delta) => {
+        if (reasoningStepId) {
+          updateReasoningStep(repoId, assistantMsgId, reasoningStepId, { status: "success" })
+          reasoningStepId = null
+        }
+        appendDelta(repoId, assistantMsgId, delta)
+      },
+      onDone: () => {
+        setStreaming(repoId, false)
+      },
+      onError: (error) => {
+        appendDelta(repoId, assistantMsgId, `\n\nError: ${error}`)
+        setStreaming(repoId, false)
+      },
+    })
+  }, [repoId, chat?.messages, addMessage, appendDelta, addReasoningStep, updateReasoningStep, setStreaming])
 
   const handleFlowClick = (flowId: string) => {
     setActiveFlow(repoId, flowId || null)
@@ -106,7 +217,7 @@ export function ChatPanel({ repoId }: ChatPanelProps) {
 
   return (
     <div className="flex flex-col h-full">
-      <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto px-2.5 py-2.5">
+      <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-2.5 py-2.5">
         <div className="space-y-2">
           {!chat || chat.messages.length === 0 ? (
             <div />
@@ -138,7 +249,7 @@ export function ChatPanel({ repoId }: ChatPanelProps) {
               >
                 <button
                   type="button"
-                  onClick={() => handleSend(action)}
+                  onClick={() => { setInputValue(action) }}
                   className="cursor-pointer rounded-full border px-3 py-1 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                 >
                   {action}
@@ -149,7 +260,7 @@ export function ChatPanel({ repoId }: ChatPanelProps) {
         )}
       </div>
       <div className="p-2 pt-0">
-        <ChatInput onSend={handleSend} isLoading={chat?.isStreaming} />
+        <ChatInput value={inputValue} onChange={setInputValue} onSend={handleSend} isLoading={chat?.isStreaming} />
       </div>
     </div>
   )

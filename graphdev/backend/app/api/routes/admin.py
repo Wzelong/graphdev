@@ -24,8 +24,9 @@ def full_reset(_: None = Depends(require_api_key)):
         REPOS_DIR.mkdir(parents=True, exist_ok=True)
         logger.info("repo directories cleaned")
 
-    for f in DATA_DIR.glob("vectors_*"):
-        f.unlink()
-        logger.info(f"removed {f.name}")
+    for pattern in ["vectors_*", "reducer_*"]:
+        for f in DATA_DIR.glob(pattern):
+            f.unlink()
+            logger.info(f"removed {f.name}")
 
     return {"status": "reset"}

@@ -25,6 +25,7 @@ export interface ReasoningStep {
   id: string
   type: "thinking" | "tool"
   title: string
+  content?: string
   toolType?: "vector_search" | "traverse"
   status: "running" | "success" | "error"
   results?: SearchResultItem[]
