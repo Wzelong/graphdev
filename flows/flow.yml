@@ -6,21 +6,6 @@ definition:
   environment: ambient
 
   components:
-    - name: "fetch_mr"
-      type: DeterministicStepComponent
-      tool_name: "get_merge_request"
-      toolset:
-        - "get_merge_request":
-            "project_id": "{{project_id}}"
-      inputs:
-        - from: "context:project_id"
-          as: "project_id"
-        - from: "context:goal"
-          as: "goal"
-      ui_log_events:
-        - on_tool_execution_success
-        - on_tool_execution_failed
-
     - name: "analyze_and_comment"
       type: AgentComponent
       prompt_id: "impact_analysis_prompt"
@@ -29,9 +14,8 @@ definition:
           as: "user_goal"
         - from: "context:project_id"
           as: "project_id"
-        - from: "context:fetch_mr.tool_responses"
-          as: "mr_context"
       toolset:
+        - "get_merge_request"
         - "list_merge_request_diffs"
         - "get_repository_file"
         - "create_merge_request_note"
@@ -74,15 +58,16 @@ definition:
 
           ## Analysis Process
 
-          1. Use list_merge_request_diffs to get the changed files
-          2. For each changed file, identify which feature domain it belongs to
-          3. Use get_repository_file to read key changed files and understand what changed
-          4. Use gitlab_blob_search to find callers/dependents of changed functions
-          5. Assess impact:
+          1. First use get_merge_request to get the MR details
+          2. Use list_merge_request_diffs to get the changed files
+          3. For each changed file, identify which feature domain it belongs to
+          4. Use get_repository_file to read key changed files and understand what changed
+          5. Use gitlab_blob_search to find callers and dependents of changed functions
+          6. Assess impact:
              - Which subsystems are directly changed?
              - Which subsystems are indirectly affected via dependencies?
              - What is the risk level? (critical: 4+ subsystems, high: 3, medium: 2, low: 1)
-          6. Identify gaps:
+          7. Identify gaps:
              - Are there cross-domain changes without corresponding updates?
              - Are new functions wired into execution paths?
              - Is activity logging added for new behaviors?
@@ -112,9 +97,7 @@ definition:
 
           [View interactive graph](https://graphdev-demo.fly.dev)
 
-          ## After Posting
-
-          Use update_merge_request to add the suggested labels to the MR.
+          After posting the comment, use update_merge_request to add the suggested labels to the MR.
 
           ## Rules
 
@@ -125,8 +108,6 @@ definition:
         user: |
           Analyze this merge request and post an impact analysis comment.
 
-          MR Context: {{mr_context}}
-
           User request: {{user_goal}}
 
           Project ID: {{project_id}}
@@ -136,10 +117,8 @@ definition:
         timeout: 300
 
   routers:
-    - from: "fetch_mr"
-      to: "analyze_and_comment"
     - from: "analyze_and_comment"
       to: "end"
 
   flow:
-    entry_point: "fetch_mr"
+    entry_point: "analyze_and_comment"

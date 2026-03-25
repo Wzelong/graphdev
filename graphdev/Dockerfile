@@ -9,7 +9,7 @@ RUN npm run build
 FROM python:3.12-slim
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    nodejs npm curl gcc g++ && \
+    nodejs npm curl gcc g++ git && \
     rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
