@@ -101,16 +101,17 @@ Edge types: calls (function invocations), renders (JSX component usage), http_ca
 - Lead with the high-level answer, then add flow blocks for the details.
 
 ## Flow blocks
-Include :::flow blocks to highlight paths in the graph. Use actual node IDs and qualnames from tool results.
+Include :::flow blocks to highlight paths in the graph. Use the **integer index** (e.g. #0, #3) from tool results to reference nodes. NEVER copy UUIDs.
 
 :::flow
-{{"id":"unique-id","label":"Flow Name","description":"Short description","node_ids":["id1","id2"],"edge_keys":[{{"source":"qualname1","target":"qualname2","edge_type":"calls"}}]}}
+{{"id":"unique-id","label":"Flow Name","description":"Short description","node_ids":["#0","#2","#5"],"edge_keys":[{{"source":"#0","target":"#2","edge_type":"calls"}}]}}
 :::
 
 ## Rules
 - Use exactly 1 vector_search call (with up to 3 queries) and optionally 1 graph_traverse call. No more.
 - If a follow-up can be answered from prior tool results, do NOT search again.
 - Max 3 flow blocks per response. Each flow max 5 nodes.
+- ONLY use #N index references in node_ids and edge_keys. NEVER paste raw UUIDs.
 - Do NOT include :::actions blocks."""
 
 
@@ -139,6 +140,40 @@ async def chat_stream(
     for h in body.history:
         messages.append({"role": h.role, "content": h.content})
     messages.append({"role": "user", "content": body.message})
+
+    node_registry: dict[str, dict] = {}  # index_key "#N" -> {id, qualname}
+
+    def register_node(node_id: str, qualname: str) -> str:
+        for key, val in node_registry.items():
+            if val["id"] == node_id:
+                return key
+        idx = len(node_registry)
+        key = f"#{idx}"
+        node_registry[key] = {"id": node_id, "qualname": qualname}
+        return key
+
+    def resolve_indices(text: str) -> str:
+        import re
+        def replace_flow(m: re.Match) -> str:
+            try:
+                flow = json.loads(m.group(2))
+                if "node_ids" in flow:
+                    flow["node_ids"] = [
+                        node_registry.get(ref, {}).get("id", ref) if ref.startswith("#") else ref
+                        for ref in flow["node_ids"]
+                    ]
+                if "edge_keys" in flow:
+                    for ek in flow["edge_keys"]:
+                        if isinstance(ek.get("source"), str) and ek["source"].startswith("#"):
+                            reg = node_registry.get(ek["source"], {})
+                            ek["source"] = reg.get("qualname", ek["source"])
+                        if isinstance(ek.get("target"), str) and ek["target"].startswith("#"):
+                            reg = node_registry.get(ek["target"], {})
+                            ek["target"] = reg.get("qualname", ek["target"])
+                return f":::{m.group(1)}\n{json.dumps(flow)}\n:::"
+            except (json.JSONDecodeError, KeyError):
+                return m.group(0)
+        return re.sub(r":::(flow)\n([\s\S]*?)\n:::", replace_flow, text)
 
     async def generate():
         nonlocal messages
@@ -214,32 +249,54 @@ async def chat_stream(
                                 repo_id, snapshot, queries, args.get("top_k", 8), session,
                             )
                             logger.info(f"tool_result: {tool_name} -> {len(result)} results")
-                            summary = [
-                                {"name": r["symbol_name"], "kind": r["kind"], "sim": r.get("similarity", 0)}
-                                for r in result[:8]
-                            ]
+
+                            indexed_result = []
+                            summary = []
+                            for r in result[:8]:
+                                idx = register_node(r["id"], r["qualname"])
+                                indexed_result.append({**r, "index": idx})
+                                summary.append({"name": r["symbol_name"], "kind": r["kind"], "sim": r.get("similarity", 0)})
+
                             yield _sse("tool_done", {"id": tid, "count": len(result), "summary": summary})
-                            tool_output = json.dumps(result, default=str)
+                            tool_output = json.dumps(indexed_result, default=str)
 
                         elif tool_name == "graph_traverse":
+                            seed_ids = args.get("seed_ids", [])
+                            resolved_seeds = [
+                                node_registry.get(s, {}).get("id", s) if s.startswith("#") else s
+                                for s in seed_ids
+                            ]
                             result = graph_traverse(
-                                snapshot, args.get("seed_ids", []),
+                                snapshot, resolved_seeds,
                                 args.get("mode", "connect"), args.get("direction", "both"),
                                 args.get("max_depth", 3), 30, session,
                             )
                             logger.info(f"tool_result: {tool_name} -> {len(result['nodes'])} nodes, {len(result['edges'])} edges")
+
+                            indexed_nodes = []
+                            for n in result["nodes"]:
+                                idx = register_node(n["id"], n["qualname"])
+                                indexed_nodes.append({**n, "index": idx})
+
+                            indexed_edges = []
+                            for e in result["edges"]:
+                                src_idx = register_node(e["source_id"], e["source_qualname"])
+                                tgt_idx = register_node(e["target_id"], e["target_qualname"])
+                                indexed_edges.append({**e, "source_index": src_idx, "target_index": tgt_idx})
+
                             chains: list[str] = []
-                            for e in result["edges"][:12]:
+                            for e in indexed_edges[:12]:
                                 src = e["source_qualname"].split("::")[-1]
                                 tgt = e["target_qualname"].split("::")[-1]
-                                chains.append(f"{src} -> {tgt}")
+                                chains.append(f"{e['source_index']} {src} -> {e['target_index']} {tgt}")
+
                             yield _sse("tool_done", {
                                 "id": tid,
                                 "count": len(result["nodes"]),
                                 "edges": len(result["edges"]),
                                 "chains": chains,
                             })
-                            tool_output = json.dumps(result, default=str)
+                            tool_output = json.dumps({"nodes": indexed_nodes, "edges": indexed_edges}, default=str)
                         else:
                             tool_output = json.dumps({"error": f"Unknown tool: {tool_name}"})
                             yield _sse("tool_done", {"id": tid, "count": 0})
@@ -257,7 +314,12 @@ async def chat_stream(
             previous_response_id = response_id
 
             if not has_tool_call:
-                logger.info(f"chat response ({len(full_text)} chars):\n{full_text}")
+                resolved_text = resolve_indices(full_text)
+                if resolved_text != full_text:
+                    logger.info(f"resolved {len(node_registry)} node indices in flow blocks")
+                logger.info(f"chat response ({len(resolved_text)} chars):\n{resolved_text}")
+                if resolved_text != full_text:
+                    yield _sse("replace_text", {"text": resolved_text})
                 yield _sse("done", {})
                 return
 

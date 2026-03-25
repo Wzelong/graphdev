@@ -1,6 +1,9 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { X } from "lucide-react"
+import { cn } from "@/lib/utils"
+import type { MRAnalysisResponse } from "@/types/graph"
 
 interface SnapshotInfo {
   id: string
@@ -14,6 +17,15 @@ interface SnapshotInfo {
 interface SnapshotBarProps {
   repoId: string
   snapshotId?: string | null
+  mrData?: MRAnalysisResponse | null
+  onMRClose?: () => void
+}
+
+const riskStyle: Record<string, string> = {
+  low: "bg-emerald-950 text-emerald-400",
+  medium: "bg-amber-950 text-amber-400",
+  high: "bg-orange-950 text-orange-400",
+  critical: "bg-red-950 text-red-400",
 }
 
 function relativeTime(iso: string): string {
@@ -29,7 +41,7 @@ function relativeTime(iso: string): string {
   return `${d}d ago`
 }
 
-export function SnapshotBar({ repoId, snapshotId }: SnapshotBarProps) {
+export function SnapshotBar({ repoId, snapshotId, mrData, onMRClose }: SnapshotBarProps) {
   const [snap, setSnap] = useState<SnapshotInfo | null>(null)
 
   useEffect(() => {
@@ -45,10 +57,36 @@ export function SnapshotBar({ repoId, snapshotId }: SnapshotBarProps) {
       .catch(() => {})
   }, [repoId, snapshotId])
 
+  if (mrData) {
+    const r = mrData.report
+    return (
+      <div className="shrink-0 flex items-center gap-2 px-3 border-b border-border h-[32px]">
+        <span className={cn("px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase shrink-0", riskStyle[r.risk_level] ?? riskStyle.low)}>
+          {r.risk_level}
+        </span>
+        <span className="text-[11px] text-foreground/80 truncate">
+          {mrData.source_branch} → {mrData.target_branch}
+        </span>
+        <span className="text-[10px] text-muted-foreground/60 shrink-0">
+          {r.changed_units.length} changed
+        </span>
+        <span className="text-[10px] text-muted-foreground/60 shrink-0">
+          {r.impacted_units.length} ripple
+        </span>
+        <button
+          type="button"
+          onClick={onMRClose}
+          className="ml-auto shrink-0 p-0.5 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+        >
+          <X className="h-3 w-3" />
+        </button>
+      </div>
+    )
+  }
+
   return (
     <div className="shrink-0 flex items-center gap-2.5 px-3 border-b border-border h-[32px]">
       {!snap ? null : (<>
-
       <span className="font-mono text-[10px] text-muted-foreground bg-muted px-1.5 py-0.5 rounded shrink-0">
         {snap.commit_sha.slice(0, 7)}
       </span>

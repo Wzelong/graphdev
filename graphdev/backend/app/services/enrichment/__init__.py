@@ -58,9 +58,10 @@ async def enrich_repo(repo_id: str, session: Session) -> dict:
     logger.info(f"hub scores: {hub_count} hub nodes detected")
 
     cluster_count = 0
-    if latest and vectors:
-        cluster_count = cluster_snapshot(latest.id, vectors, session)
-    logger.info(f"clustering: {cluster_count} clusters found")
+    if vectors:
+        for snap in snapshots:
+            cluster_count += cluster_snapshot(snap.id, vectors, session)
+    logger.info(f"clustering: {cluster_count} clusters across {len(snapshots)} snapshots")
 
     layout_count = 0
     if vectors:

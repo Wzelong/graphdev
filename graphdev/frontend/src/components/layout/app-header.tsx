@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from "react"
 import Link from "next/link"
-import { RotateCcw } from "lucide-react"
+import { RefreshCw, Trash2 } from "lucide-react"
+import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Logo } from "@/components/logo"
 import { ThemeToggle } from "./theme-toggle"
@@ -33,6 +34,7 @@ interface AppHeaderProps {
 
 export function AppHeader({ repo, repos }: AppHeaderProps) {
   const [resetting, setResetting] = useState(false)
+  const [syncing, setSyncing] = useState(false)
   const [costInfo, setCostInfo] = useState<{ usd: number; tokens: number } | null>(null)
 
   useEffect(() => {
@@ -50,6 +52,33 @@ export function AppHeader({ repo, repos }: AppHeaderProps) {
       })
       .catch(() => {})
   }, [repo])
+
+  const handleSync = async () => {
+    if (!repo || syncing) return
+    setSyncing(true)
+    try {
+      const res = await apiFetch(`/api/repos/${repo.id}/sync`, { method: "POST" })
+      if (res.ok) {
+        const data = await res.json()
+        if (data.snapshots_created > 0) {
+          toast.success(`Synced ${data.snapshots_created} new commits`, {
+            description: data.branches_synced.length > 0
+              ? `Branches: ${data.branches_synced.join(", ")}`
+              : "All branches up to date",
+          })
+          window.location.reload()
+        } else {
+          toast.info("Already up to date")
+        }
+      } else {
+        toast.error("Sync failed")
+      }
+    } catch {
+      toast.error("Sync failed")
+    } finally {
+      setSyncing(false)
+    }
+  }
 
   const handleReset = async () => {
     setResetting(true)
@@ -90,6 +119,17 @@ export function AppHeader({ repo, repos }: AppHeaderProps) {
             <span>${costInfo.usd.toFixed(2)}</span>
           </div>
         )}
+        {repo && (
+          <Button
+            variant="ghost"
+            size="icon"
+            disabled={syncing}
+            onClick={handleSync}
+            className="cursor-pointer h-7 w-7"
+          >
+            <RefreshCw className={`size-3.5 ${syncing ? "animate-spin" : ""}`} />
+          </Button>
+        )}
         <ThemeToggle />
         <AlertDialog>
           <AlertDialogTrigger asChild>
@@ -99,7 +139,7 @@ export function AppHeader({ repo, repos }: AppHeaderProps) {
               disabled={resetting}
               className="cursor-pointer h-7 w-7 hover:text-destructive"
             >
-              <RotateCcw className="size-3.5" />
+              <Trash2 className="size-3.5" />
             </Button>
           </AlertDialogTrigger>
           <AlertDialogContent>

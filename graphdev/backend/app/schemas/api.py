@@ -23,6 +23,7 @@ class SnapshotSummary(BaseModel):
     commit_message: str
     commit_time: str
     branch_name: str | None
+    parent_snapshot_id: str | None = None
     unit_count: int = 0
     edge_count: int = 0
     units_added: int = 0
@@ -75,7 +76,9 @@ class ChangedFile(BaseModel):
 
 class AnalyzeMRRequest(BaseModel):
     mr_iid: int | None = None
-    changed_files: list[ChangedFile]
+    source_branch: str | None = None
+    target_branch: str = "main"
+    changed_files: list[ChangedFile] = []
 
 
 class ChangedUnit(BaseModel):
@@ -210,3 +213,30 @@ class TraverseEdge(BaseModel):
 class TraverseResponse(BaseModel):
     nodes: list[TraverseNode]
     edges: list[TraverseEdge]
+
+
+class SyncResult(BaseModel):
+    snapshots_created: int
+    branches_synced: list[str]
+    url: str
+
+
+class MRAnalysisSummary(BaseModel):
+    id: str
+    mr_iid: int | None
+    source_branch: str
+    target_branch: str
+    risk_level: str
+    status: str
+    created_at: str
+
+
+class MRAnalysisResponse(BaseModel):
+    id: str
+    mr_iid: int | None
+    source_branch: str
+    target_branch: str
+    risk_level: str
+    status: str
+    url: str
+    report: ImpactReport

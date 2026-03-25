@@ -1,7 +1,8 @@
 "use client"
 
 import { useEffect, useRef, useState, useMemo, useCallback } from "react"
-import { useChatStore, type Message } from "@/store/chat-store"
+import { useChatStore, getActiveHighlight, type Message } from "@/store/chat-store"
+import { useGraphStore } from "@/store/graph-store"
 import { parseContentBlocks } from "@/lib/parse-flow-blocks"
 import { streamChat } from "@/lib/chat-stream"
 import { cn } from "@/lib/utils"
@@ -12,13 +13,14 @@ const REVEAL_STAGGER_MS = 80
 
 interface ChatPanelProps {
   repoId: string
+  onExitImpact?: () => void
 }
 
 function createId() {
   return `msg-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
 }
 
-export function ChatPanel({ repoId }: ChatPanelProps) {
+export function ChatPanel({ repoId, onExitImpact }: ChatPanelProps) {
   const chat = useChatStore((s) => s.chats[repoId])
   const addMessage = useChatStore((s) => s.addMessage)
   const appendDelta = useChatStore((s) => s.appendDelta)
@@ -84,8 +86,29 @@ export function ChatPanel({ repoId }: ChatPanelProps) {
     return actionBlock?.type === "actions" ? actionBlock.actions : []
   }, [chat?.messages])
 
+  const isStreaming = chat?.isStreaming ?? false
+  const activeFlowId = chat?.activeFlowId ?? null
+
+  useEffect(() => {
+    if (isStreaming) return
+    const currentChat = useChatStore.getState().getChat(repoId)
+    const { nodeIds, edgeKeys } = getActiveHighlight(currentChat)
+    if (nodeIds.size > 0) {
+      useGraphStore.getState().setHighlight(repoId, { source: "chat", nodeIds, edgeKeys })
+      useGraphStore.getState().selectNode(repoId, null)
+    } else {
+      const currentHighlight = useGraphStore.getState().repos[repoId]?.highlight
+      if (currentHighlight?.source === "chat") {
+        useGraphStore.getState().setHighlight(repoId, null)
+      }
+    }
+  }, [repoId, isStreaming, activeFlowId])
+
   const handleSend = useCallback(async (text: string) => {
     setAnimate(false)
+    useGraphStore.getState().setHighlight(repoId, null)
+    useGraphStore.getState().selectNode(repoId, null)
+    onExitImpact?.()
 
     const userMsg: Message = {
       id: createId(),
@@ -201,6 +224,17 @@ export function ChatPanel({ repoId }: ChatPanelProps) {
         }
         appendDelta(repoId, assistantMsgId, delta)
       },
+      onReplaceText: (text) => {
+        useChatStore.setState((s) => {
+          const c = s.chats[repoId]
+          if (!c) return s
+          const messages = c.messages.map((m) => {
+            if (m.id !== assistantMsgId) return m
+            return { ...m, rawContent: text, blocks: parseContentBlocks(text) }
+          })
+          return { chats: { ...s.chats, [repoId]: { ...c, messages } } }
+        })
+      },
       onDone: () => {
         setStreaming(repoId, false)
       },
@@ -208,11 +242,12 @@ export function ChatPanel({ repoId }: ChatPanelProps) {
         appendDelta(repoId, assistantMsgId, `\n\nError: ${error}`)
         setStreaming(repoId, false)
       },
-    })
+    }, useGraphStore.getState().repos[repoId]?.data?.snapshot_id)
   }, [repoId, chat?.messages, addMessage, appendDelta, addReasoningStep, updateReasoningStep, setStreaming])
 
   const handleFlowClick = (flowId: string) => {
-    setActiveFlow(repoId, flowId || null)
+    const current = useChatStore.getState().getChat(repoId).activeFlowId
+    setActiveFlow(repoId, current === flowId ? null : flowId)
   }
 
   return (

@@ -12,7 +12,8 @@ from app.core.auth import require_api_key
 from app.core.config import REPOS_DIR
 from app.core.database import get_session
 from app.models import CodeUnit, GraphEdge, ProjectGraphSnapshot, Repo, WorkflowCost
-from app.schemas.api import IngestResult, RepoCreate, RepoOut
+from app.models import MergeRequestAnalysis
+from app.schemas.api import IngestResult, RepoCreate, RepoOut, SyncResult
 from app.services.parser import parse_project
 
 logger = logging.getLogger("graphdev.ingest")
@@ -61,33 +62,46 @@ def create_repo(body: RepoCreate, session: Session = Depends(get_session), _: No
     return RepoOut(id=repo.id, name=repo.name, remote_url=repo.remote_url, welcome_message=repo.welcome_message)
 
 
-@router.post("/{repo_id}/ingest", response_model=IngestResult)
-def ingest_repo(repo_id: str, session: Session = Depends(get_session), _: None = Depends(require_api_key)):
-    repo = session.get(Repo, repo_id)
-    if not repo:
-        raise HTTPException(404, "Repo not found")
-
-    repo_dir = _repo_dir(repo_id)
-    if not repo_dir.exists():
-        raise HTTPException(400, "Repo directory missing")
+def _ingest_branch(
+    repo_id: str,
+    repo_dir: Path,
+    branch: str,
+    existing_shas: set[str],
+    session: Session,
+) -> tuple[int, str | None]:
+    try:
+        _git(repo_dir, "checkout", branch, "--quiet")
+    except RuntimeError:
+        try:
+            _git(repo_dir, "checkout", "-b", branch, f"origin/{branch}", "--quiet")
+        except RuntimeError:
+            logger.warning(f"branch '{branch}' not found, skipping")
+            return 0, None
 
     latest = session.exec(
         select(ProjectGraphSnapshot)
-        .where(ProjectGraphSnapshot.repo_id == repo_id)
+        .where(ProjectGraphSnapshot.repo_id == repo_id, ProjectGraphSnapshot.branch_name == branch)
         .order_by(ProjectGraphSnapshot.created_at.desc())
     ).first()
 
-    log_args = ["log", "--reverse", "--format=%H", "main"]
+    log_args = ["log", "--reverse", "--format=%H", branch]
     if latest:
         log_args.append(f"--after={latest.created_at.isoformat()}")
         shas = _git(repo_dir, *log_args).splitlines()
-        shas = [s for s in shas if s and s != latest.commit_sha]
+        shas = [s for s in shas if s and s != latest.commit_sha and s not in existing_shas]
     else:
         shas = _git(repo_dir, *log_args).splitlines()
-        shas = [s for s in shas if s]
+        shas = [s for s in shas if s and s not in existing_shas]
 
     if not shas:
-        return IngestResult(snapshots_created=0, latest_snapshot_id=latest.id if latest else None)
+        return 0, latest.id if latest else None
+
+    sha_to_snapshot = dict(
+        session.exec(
+            select(ProjectGraphSnapshot.commit_sha, ProjectGraphSnapshot.id)
+            .where(ProjectGraphSnapshot.repo_id == repo_id)
+        ).all()
+    )
 
     parent_id = latest.id if latest else None
     prev_units: dict[str, CodeUnit] = {}
@@ -98,13 +112,27 @@ def ingest_repo(repo_id: str, session: Session = Depends(get_session), _: None =
         ).all()
         prev_units = {u.qualname: u for u in existing}
 
-    logger.info(f"ingesting {len(shas)} commits for repo={repo_id}")
+    logger.info(f"ingesting {len(shas)} commits on {branch} for repo={repo_id}")
 
     created = 0
     last_snapshot_id = None
 
     for sha in shas:
         _git(repo_dir, "checkout", sha, "--quiet")
+
+        if parent_id is None:
+            try:
+                git_parent_sha = _git(repo_dir, "log", "-1", "--format=%P", sha).split()[0]
+                if git_parent_sha in sha_to_snapshot:
+                    parent_id = sha_to_snapshot[git_parent_sha]
+                    parent_snap = session.get(ProjectGraphSnapshot, parent_id)
+                    if parent_snap:
+                        existing_units = session.exec(
+                            select(CodeUnit).where(CodeUnit.snapshot_id == parent_snap.id)
+                        ).all()
+                        prev_units = {u.qualname: u for u in existing_units}
+            except (RuntimeError, IndexError):
+                pass
 
         commit_message = _git(repo_dir, "log", "-1", "--format=%s", sha)
         commit_time_str = _git(repo_dir, "log", "-1", "--format=%aI", sha)
@@ -127,13 +155,14 @@ def ingest_repo(repo_id: str, session: Session = Depends(get_session), _: None =
             commit_message=commit_message,
             commit_time=commit_time,
             parent_snapshot_id=parent_id,
-            branch_name="main",
+            branch_name=branch,
             units_added=units_added,
             units_modified=units_modified,
             units_removed=units_removed,
         )
         session.add(snapshot)
         session.flush()
+        existing_shas.add(sha)
 
         qualname_to_id: dict[str, str] = {}
         new_prev: dict[str, CodeUnit] = {}
@@ -192,11 +221,54 @@ def ingest_repo(repo_id: str, session: Session = Depends(get_session), _: None =
         parent_id = snapshot.id
         last_snapshot_id = snapshot.id
         created += 1
-        logger.info(f"commit {created}/{len(shas)} sha={sha[:8]} +{units_added} ~{units_modified} -{units_removed} units={len(parsed_units)} edges={len(parsed_edges)}")
+        logger.info(f"[{branch}] commit {created}/{len(shas)} sha={sha[:8]} +{units_added} ~{units_modified} -{units_removed}")
+
+    return created, last_snapshot_id
+
+
+@router.post("/{repo_id}/ingest", response_model=IngestResult)
+def ingest_repo(repo_id: str, session: Session = Depends(get_session), _: None = Depends(require_api_key)):
+    repo = session.get(Repo, repo_id)
+    if not repo:
+        raise HTTPException(404, "Repo not found")
+
+    repo_dir = _repo_dir(repo_id)
+    if not repo_dir.exists():
+        raise HTTPException(400, "Repo directory missing")
+
+    try:
+        _git(repo_dir, "fetch", "origin", "--prune")
+    except RuntimeError:
+        pass
+
+    branch_output = _git(repo_dir, "branch", "-r", "--format=%(refname:short)")
+    branches = [b.replace("origin/", "") for b in branch_output.splitlines() if b and "HEAD" not in b]
+    if not branches:
+        branches = ["main"]
+
+    if "main" in branches:
+        branches.remove("main")
+        branches.insert(0, "main")
+
+    existing_shas = set(
+        row for row in session.exec(
+            select(ProjectGraphSnapshot.commit_sha)
+            .where(ProjectGraphSnapshot.repo_id == repo_id)
+        ).all()
+    )
+
+    total_created = 0
+    last_id = None
+
+    for branch in branches:
+        created, snap_id = _ingest_branch(repo_id, repo_dir, branch, existing_shas, session)
+        total_created += created
+        if snap_id:
+            last_id = snap_id
 
     _git(repo_dir, "checkout", "main", "--quiet")
 
-    return IngestResult(snapshots_created=created, latest_snapshot_id=last_snapshot_id)
+    return IngestResult(snapshots_created=total_created, latest_snapshot_id=last_id)
 
 
 @router.post("/{repo_id}/enrich")
@@ -210,6 +282,81 @@ async def enrich_repo_endpoint(repo_id: str, session: Session = Depends(get_sess
 
     result = await enrich_repo(repo_id, session)
     return result
+
+
+@router.post("/{repo_id}/sync", response_model=SyncResult)
+async def sync_repo(repo_id: str, session: Session = Depends(get_session), _: None = Depends(require_api_key)):
+    from app.services.enrichment import enrich_repo
+
+    repo = session.get(Repo, repo_id)
+    if not repo:
+        raise HTTPException(404, "Repo not found")
+
+    repo_dir = _repo_dir(repo_id)
+    if not repo_dir.exists():
+        raise HTTPException(400, "Repo directory missing")
+
+    try:
+        _git(repo_dir, "fetch", "origin", "--prune")
+    except RuntimeError:
+        pass
+
+    branch_output = _git(repo_dir, "branch", "-r", "--format=%(refname:short)")
+    branches = [b.replace("origin/", "") for b in branch_output.splitlines() if b and "HEAD" not in b]
+    if not branches:
+        branches = ["main"]
+    if "main" in branches:
+        branches.remove("main")
+        branches.insert(0, "main")
+
+    existing_shas = set(
+        row for row in session.exec(
+            select(ProjectGraphSnapshot.commit_sha).where(ProjectGraphSnapshot.repo_id == repo_id)
+        ).all()
+    )
+
+    total_created = 0
+    synced_branches: list[str] = []
+    for branch in branches:
+        created, _ = _ingest_branch(repo_id, repo_dir, branch, existing_shas, session)
+        total_created += created
+        if created > 0:
+            synced_branches.append(branch)
+
+    _git(repo_dir, "checkout", "main", "--quiet")
+
+    if total_created > 0:
+        await enrich_repo(repo_id, session)
+
+    open_mrs = session.exec(
+        select(MergeRequestAnalysis)
+        .where(MergeRequestAnalysis.repo_id == repo_id, MergeRequestAnalysis.status == "open")
+    ).all()
+    main_shas = set(
+        row for row in session.exec(
+            select(ProjectGraphSnapshot.commit_sha)
+            .where(ProjectGraphSnapshot.repo_id == repo_id, ProjectGraphSnapshot.branch_name == "main")
+        ).all()
+    )
+    for mr in open_mrs:
+        branch_snaps = session.exec(
+            select(ProjectGraphSnapshot)
+            .where(
+                ProjectGraphSnapshot.repo_id == repo_id,
+                ProjectGraphSnapshot.branch_name == mr.source_branch,
+            )
+            .order_by(ProjectGraphSnapshot.commit_time.desc())
+        ).first()
+        if branch_snaps and branch_snaps.commit_sha in main_shas:
+            mr.status = "merged"
+            session.add(mr)
+    session.commit()
+
+    return SyncResult(
+        snapshots_created=total_created,
+        branches_synced=synced_branches,
+        url=f"http://localhost:3000/{repo_id}",
+    )
 
 
 @router.get("/{repo_id}/costs")

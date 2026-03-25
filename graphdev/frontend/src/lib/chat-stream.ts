@@ -3,6 +3,7 @@ export interface StreamCallbacks {
   onToolStart: (id: string, name: string, args: Record<string, unknown>) => void
   onToolDone: (id: string, data: Record<string, unknown>) => void
   onTextDelta: (delta: string) => void
+  onReplaceText: (text: string) => void
   onDone: () => void
   onError: (error: string) => void
 }
@@ -12,11 +13,12 @@ export async function streamChat(
   message: string,
   history: { role: string; content: string }[],
   callbacks: StreamCallbacks,
+  snapshotId?: string | null,
 ) {
   const res = await fetch(`http://localhost:8000/api/repos/${repoId}/chat`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ message, history }),
+    body: JSON.stringify({ message, history, snapshot_id: snapshotId ?? undefined }),
   })
 
   if (!res.ok) {
@@ -52,6 +54,9 @@ export async function streamChat(
             break
           case "text_delta":
             callbacks.onTextDelta(data.delta)
+            break
+          case "replace_text":
+            callbacks.onReplaceText(data.text)
             break
           case "done":
             callbacks.onDone()

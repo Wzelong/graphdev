@@ -42,6 +42,7 @@ interface FileTreeProps {
   repoId: string
   snapshotId?: string | null
   onSelectUnit?: (unitId: string) => void
+  onSelectFile?: (filePath: string | null) => void
 }
 
 function buildTree(nodes: CodeUnitNode[]): TreeNode[] {
@@ -129,25 +130,35 @@ function TreeRow({
   expanded,
   onToggle,
   onSelectUnit,
-  selectedUnitId,
+  onSelectFile,
+  selectedPath,
 }: {
   node: TreeNode
   depth: number
   expanded: Set<string>
   onToggle: (path: string) => void
   onSelectUnit?: (unitId: string) => void
-  selectedUnitId?: string | null
+  onSelectFile?: (filePath: string | null) => void
+  selectedPath?: string | null
 }) {
   const isExpanded = expanded.has(node.path)
   const hasChildren = node.children.length > 0
   const isUnit = node.type === "unit"
-  const isSelected = isUnit && node.unitId === selectedUnitId
+  const isFile = node.type === "file"
+  const isSelected = node.path === selectedPath
 
   const KindIcon = isUnit ? kindIcons[node.kind ?? ""] ?? Braces : null
 
   const handleClick = () => {
     if (isUnit && node.unitId) {
       onSelectUnit?.(node.unitId)
+    } else if (isFile) {
+      if (isExpanded) {
+        onSelectFile?.(null)
+      } else {
+        onSelectFile?.(node.path)
+      }
+      onToggle(node.path)
     } else if (hasChildren) {
       onToggle(node.path)
     }
@@ -158,7 +169,7 @@ function TreeRow({
       <button
         type="button"
         className={cn(
-          "flex items-center w-full h-[22px] text-left cursor-pointer hover:bg-accent/50 group",
+          "flex items-center w-full h-[22px] text-left cursor-pointer hover:bg-accent/50 [&:hover>.kind-hint]:inline",
           isSelected && "bg-accent",
         )}
         style={{ paddingLeft: depth * 16 + 4 }}
@@ -199,7 +210,7 @@ function TreeRow({
         </span>
 
         {isUnit && node.kind && (
-          <span className="ml-auto pr-2 text-[10px] text-muted-foreground/40 shrink-0 hidden group-hover:inline">
+          <span className="kind-hint ml-auto pr-2 text-[10px] text-muted-foreground/40 shrink-0 hidden">
             {node.kind}
           </span>
         )}
@@ -214,17 +225,18 @@ function TreeRow({
             expanded={expanded}
             onToggle={onToggle}
             onSelectUnit={onSelectUnit}
-            selectedUnitId={selectedUnitId}
+            onSelectFile={onSelectFile}
+            selectedPath={selectedPath}
           />
         ))}
     </>
   )
 }
 
-export function FileTree({ repoId, snapshotId, onSelectUnit }: FileTreeProps) {
+export function FileTree({ repoId, snapshotId, onSelectUnit, onSelectFile }: FileTreeProps) {
   const [nodes, setNodes] = useState<CodeUnitNode[]>([])
   const [expanded, setExpanded] = useState<Set<string>>(new Set())
-  const [selectedUnitId, setSelectedUnitId] = useState<string | null>(null)
+  const [selectedPath, setSelectedPath] = useState<string | null>(null)
   const [initialized, setInitialized] = useState(false)
 
   useEffect(() => {
@@ -257,8 +269,14 @@ export function FileTree({ repoId, snapshotId, onSelectUnit }: FileTreeProps) {
   }
 
   const handleSelectUnit = (unitId: string) => {
-    setSelectedUnitId(unitId)
+    const unit = nodes.find((n) => n.id === unitId)
+    setSelectedPath(unit ? `${unit.file_path}::${unit.symbol_name}` : null)
     onSelectUnit?.(unitId)
+  }
+
+  const handleSelectFile = (filePath: string | null) => {
+    setSelectedPath(filePath)
+    onSelectFile?.(filePath)
   }
 
   if (nodes.length === 0) {
@@ -279,7 +297,8 @@ export function FileTree({ repoId, snapshotId, onSelectUnit }: FileTreeProps) {
           expanded={expanded}
           onToggle={handleToggle}
           onSelectUnit={handleSelectUnit}
-          selectedUnitId={selectedUnitId}
+          onSelectFile={handleSelectFile}
+          selectedPath={selectedPath}
         />
       ))}
     </div>

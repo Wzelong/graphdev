@@ -1,20 +1,24 @@
-"""Cluster CodeUnits using HDBSCAN on embedding vectors.
-
-HDBSCAN automatically determines the number of clusters based on
-density in the embedding space. Units in sparse regions are labeled
-as noise (-1) rather than forced into a cluster.
-
-Cluster labels are derived from the centroid unit's file path,
-extracting the domain name from patterns like features/{domain}/.
-"""
-
 from __future__ import annotations
+
+import re
+from collections import Counter
 
 import numpy as np
 import hdbscan
 from sqlmodel import Session, select
 
 from app.models import ClusterMember, CodeUnit, FeatureCluster
+
+_API_RESOURCE_DOMAINS = {
+    "tasks": "tasks",
+    "comments": "comments",
+    "notifications": "notifications",
+    "projects": "projects",
+    "members": "workspace",
+    "workspaces": "workspace",
+    "search": "search",
+    "activity": "activity",
+}
 
 
 def cluster_snapshot(
@@ -23,17 +27,6 @@ def cluster_snapshot(
     session: Session,
     min_cluster_size: int = 5,
 ) -> int:
-    """Cluster units in a snapshot using HDBSCAN on their embedding vectors.
-
-    Args:
-        snapshot_id: The snapshot to cluster.
-        vectors: {code_hash: vector} mapping for all units with embeddings.
-        session: DB session.
-        min_cluster_size: Minimum points to form a cluster. Lower = more clusters.
-
-    Returns:
-        Number of clusters found (excluding noise).
-    """
     units = session.exec(
         select(CodeUnit).where(CodeUnit.snapshot_id == snapshot_id)
     ).all()
@@ -61,29 +54,27 @@ def cluster_snapshot(
     )
     labels = clusterer.fit_predict(matrix)
 
-    # Clear existing clusters for this snapshot
     _clear_clusters(snapshot_id, session)
 
-    # Group units by cluster label (skip noise = -1)
     cluster_groups: dict[int, list[int]] = {}
     for i, label in enumerate(labels):
         if label >= 0:
             cluster_groups.setdefault(label, []).append(i)
 
-    # Create FeatureCluster + ClusterMember for each group
     for label_idx, member_indices in cluster_groups.items():
-        # Find centroid: unit closest to cluster mean
         cluster_vecs = matrix[member_indices]
         centroid_vec = cluster_vecs.mean(axis=0)
         distances = np.linalg.norm(cluster_vecs - centroid_vec, axis=1)
         centroid_local = int(np.argmin(distances))
         centroid_unit = indexed_units[member_indices[centroid_local]]
 
+        member_units = [indexed_units[i] for i in member_indices]
+
         cluster = FeatureCluster(
             snapshot_id=snapshot_id,
             method="hdbscan",
-            method_version="1",
-            label=_derive_cluster_label(centroid_unit),
+            method_version="2",
+            label=_derive_cluster_label(member_units, centroid_unit),
             centroid_unit_id=centroid_unit.id,
         )
         session.add(cluster)
@@ -100,7 +91,6 @@ def cluster_snapshot(
 
 
 def _clear_clusters(snapshot_id: str, session: Session):
-    """Remove all clusters and memberships for a snapshot."""
     existing = session.exec(
         select(FeatureCluster).where(FeatureCluster.snapshot_id == snapshot_id)
     ).all()
@@ -114,16 +104,75 @@ def _clear_clusters(snapshot_id: str, session: Session):
     session.commit()
 
 
-def _derive_cluster_label(unit: CodeUnit) -> str:
-    """Extract a human-readable cluster label from the centroid unit's file path.
+def _extract_domain(file_path: str) -> str | None:
+    parts = file_path.split("/")
 
-    Looks for patterns like features/{domain}/ or api/{domain}/.
-    Falls back to parent directory name.
-    """
-    parts = unit.file_path.split("/")
     for i, p in enumerate(parts):
-        if p in ("features", "api") and i + 1 < len(parts):
+        if p == "features" and i + 1 < len(parts):
             return parts[i + 1]
-    if len(parts) >= 2:
-        return parts[-2]
-    return unit.kind
+
+    if "app/api" in file_path or "app\\api" in file_path:
+        for segment in reversed(parts):
+            if segment.startswith("["):
+                continue
+            domain = _API_RESOURCE_DOMAINS.get(segment)
+            if domain:
+                return domain
+        for i, p in enumerate(parts):
+            if p == "api" and i + 1 < len(parts):
+                seg = parts[i + 1]
+                if not seg.startswith("["):
+                    return seg
+
+    m = re.search(r"app/\((\w+)\)", file_path)
+    if m:
+        group_name = m.group(1)
+        if group_name == "auth":
+            return "auth"
+        if group_name == "app":
+            for i, p in enumerate(parts):
+                if p == "(app)" and i + 1 < len(parts):
+                    seg = parts[i + 1]
+                    if seg.startswith("["):
+                        if i + 2 < len(parts):
+                            return parts[i + 2]
+                    else:
+                        return seg
+
+    if "components/ui" in file_path:
+        return None
+
+    return None
+
+
+def _derive_cluster_label(members: list[CodeUnit], centroid: CodeUnit) -> str:
+    votes: list[str] = []
+    feature_votes: list[str] = []
+
+    for unit in members:
+        domain = _extract_domain(unit.file_path)
+        if domain:
+            votes.append(domain)
+            if "/features/" in unit.file_path:
+                feature_votes.append(domain)
+
+    if not votes:
+        parts = centroid.file_path.split("/")
+        if len(parts) >= 2:
+            return parts[-2]
+        return centroid.kind
+
+    counter = Counter(votes)
+    top_count = counter.most_common(1)[0][1]
+    tied = [label for label, count in counter.items() if count == top_count]
+
+    if len(tied) == 1:
+        return tied[0]
+
+    if feature_votes:
+        feature_counter = Counter(feature_votes)
+        for label, _ in feature_counter.most_common():
+            if label in tied:
+                return label
+
+    return tied[0]

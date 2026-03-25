@@ -54,15 +54,14 @@ def _cluster_map(snapshot_id: str, session: Session) -> dict[str, str]:
 
 
 @router.get("/snapshots", response_model=list[SnapshotSummary])
-def list_snapshots(repo_id: str, session: Session = Depends(get_session)):
+def list_snapshots(repo_id: str, branch: str | None = None, session: Session = Depends(get_session)):
     repo = session.get(Repo, repo_id)
     if not repo:
         raise HTTPException(404, "Repo not found")
-    snaps = session.exec(
-        select(ProjectGraphSnapshot)
-        .where(ProjectGraphSnapshot.repo_id == repo_id)
-        .order_by(ProjectGraphSnapshot.commit_time.asc())
-    ).all()
+    query = select(ProjectGraphSnapshot).where(ProjectGraphSnapshot.repo_id == repo_id)
+    if branch:
+        query = query.where(ProjectGraphSnapshot.branch_name == branch)
+    snaps = session.exec(query.order_by(ProjectGraphSnapshot.commit_time.asc())).all()
 
     snap_ids = [s.id for s in snaps]
     unit_counts: dict[str, int] = {}
@@ -84,6 +83,7 @@ def list_snapshots(repo_id: str, session: Session = Depends(get_session)):
             commit_message=s.commit_message,
             commit_time=s.commit_time.isoformat(),
             branch_name=s.branch_name,
+            parent_snapshot_id=s.parent_snapshot_id,
             unit_count=unit_counts.get(s.id, 0),
             edge_count=edge_counts.get(s.id, 0),
             units_added=s.units_added,

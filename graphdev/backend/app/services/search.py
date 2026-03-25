@@ -20,6 +20,13 @@ def get_latest_snapshot(repo_id: str, snapshot_id: str | None, session: Session)
         if snap and snap.repo_id == repo_id:
             return snap
         return None
+    main_snap = session.exec(
+        select(ProjectGraphSnapshot)
+        .where(ProjectGraphSnapshot.repo_id == repo_id, ProjectGraphSnapshot.branch_name == "main")
+        .order_by(ProjectGraphSnapshot.created_at.desc())
+    ).first()
+    if main_snap:
+        return main_snap
     return session.exec(
         select(ProjectGraphSnapshot)
         .where(ProjectGraphSnapshot.repo_id == repo_id)

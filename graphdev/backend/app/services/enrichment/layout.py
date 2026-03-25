@@ -9,6 +9,14 @@ from app.core.config import DATA_DIR
 from app.models import CodeUnit, ProjectGraphSnapshot
 
 UMAP_RANDOM_STATE = 42
+LAYOUT_EXTENT = 30.0
+
+
+def _normalize(coords: np.ndarray, extent: float = LAYOUT_EXTENT) -> np.ndarray:
+    mins = coords.min(axis=0)
+    maxs = coords.max(axis=0)
+    max_range = (maxs - mins).max() or 1.0
+    return ((coords - mins) / max_range - 0.5) * (extent * 2)
 
 
 def _fit_and_project(
@@ -24,19 +32,31 @@ def _fit_and_project(
         n_components=n_components,
         random_state=UMAP_RANDOM_STATE,
         n_neighbors=n_neighbors,
+        min_dist=0.4,
+        spread=2.0,
     )
     fit_coords = reducer.fit_transform(fit_matrix)
 
     DATA_DIR.mkdir(exist_ok=True)
     joblib.dump(reducer, DATA_DIR / f"reducer_{n_components}d_{repo_id}.pkl")
 
+    hist_coords = None
+    if historical_only:
+        hist_matrix = np.array([vectors[ch] for ch in historical_only])
+        hist_coords = reducer.transform(hist_matrix)
+
+    all_coords = np.vstack([fit_coords] + ([hist_coords] if hist_coords is not None else []))
+    all_coords = _normalize(all_coords)
+
+    fit_coords = all_coords[: len(fit_hashes)]
+    if hist_coords is not None:
+        hist_coords = all_coords[len(fit_hashes) :]
+
     hash_to_pos: dict[str, tuple[float, ...]] = {}
     for i, ch in enumerate(fit_hashes):
         hash_to_pos[ch] = tuple(float(v) for v in fit_coords[i])
 
-    if historical_only:
-        hist_matrix = np.array([vectors[ch] for ch in historical_only])
-        hist_coords = reducer.transform(hist_matrix)
+    if hist_coords is not None:
         for i, ch in enumerate(historical_only):
             hash_to_pos[ch] = tuple(float(v) for v in hist_coords[i])
 

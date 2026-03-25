@@ -1,23 +1,13 @@
 "use client"
 
-import { useEffect } from "react"
-import { useParams, useRouter } from "next/navigation"
+import { useParams, useSearchParams } from "next/navigation"
+import { RepoView } from "@/components/repo-view"
 
 export default function RepoPage() {
   const { repo: repoId } = useParams<{ repo: string }>()
-  const router = useRouter()
+  const searchParams = useSearchParams()
+  const initialSnapshotId = searchParams.get("s") ?? undefined
+  const mrId = searchParams.get("mr") ?? undefined
 
-  useEffect(() => {
-    fetch(`/api/repos/${repoId}/snapshots`)
-      .then((r) => (r.ok ? r.json() : []))
-      .then((snapshots) => {
-        if (snapshots.length > 0) {
-          const latest = snapshots[snapshots.length - 1]
-          router.replace(`/${repoId}/${latest.id}`)
-        }
-      })
-      .catch(() => {})
-  }, [repoId, router])
-
-  return null
+  return <RepoView repoId={repoId} initialSnapshotId={initialSnapshotId} mrId={mrId} />
 }
