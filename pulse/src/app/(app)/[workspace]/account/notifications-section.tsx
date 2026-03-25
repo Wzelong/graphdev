@@ -25,6 +25,11 @@ const preferences = [
     label: "Status changes",
     description: "Get notified when someone changes your task's status",
   },
+  {
+    key: "notifyOnTaskDueReminder" as const,
+    label: "Due date reminders",
+    description: "Get notified when your task is due soon or overdue",
+  },
 ]
 
 export function NotificationsSection({ settings: initial }: NotificationsSectionProps) {

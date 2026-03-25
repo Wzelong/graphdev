@@ -13,4 +13,5 @@ export const updateNotificationPreferencesSchema = z.object({
   notifyOnTaskAssigned: z.boolean().optional(),
   notifyOnTaskComment: z.boolean().optional(),
   notifyOnTaskStatusChange: z.boolean().optional(),
+  notifyOnTaskDueReminder: z.boolean().optional(),
 })

@@ -7,6 +7,7 @@ const defaults: Omit<UserSettingsInfo, "userId"> = {
   notifyOnTaskAssigned: true,
   notifyOnTaskComment: true,
   notifyOnTaskStatusChange: true,
+  notifyOnTaskDueReminder: true,
 }
 
 export async function getUserSettings(userId: string): Promise<UserSettingsInfo> {
@@ -16,6 +17,7 @@ export async function getUserSettings(userId: string): Promise<UserSettingsInfo>
       notifyOnTaskAssigned: userSettings.notifyOnTaskAssigned,
       notifyOnTaskComment: userSettings.notifyOnTaskComment,
       notifyOnTaskStatusChange: userSettings.notifyOnTaskStatusChange,
+      notifyOnTaskDueReminder: userSettings.notifyOnTaskDueReminder,
     })
     .from(userSettings)
     .where(eq(userSettings.userId, userId))

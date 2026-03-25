@@ -3,4 +3,5 @@ export interface UserSettingsInfo {
   notifyOnTaskAssigned: boolean
   notifyOnTaskComment: boolean
   notifyOnTaskStatusChange: boolean
+  notifyOnTaskDueReminder: boolean
 }

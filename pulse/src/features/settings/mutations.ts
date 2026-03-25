@@ -14,6 +14,7 @@ export async function upsertNotificationPreferences(
     notifyOnTaskAssigned?: boolean
     notifyOnTaskComment?: boolean
     notifyOnTaskStatusChange?: boolean
+    notifyOnTaskDueReminder?: boolean
   }
 ) {
   const now = new Date()
@@ -29,6 +30,7 @@ export async function upsertNotificationPreferences(
       notifyOnTaskAssigned: prefs.notifyOnTaskAssigned ?? true,
       notifyOnTaskComment: prefs.notifyOnTaskComment ?? true,
       notifyOnTaskStatusChange: prefs.notifyOnTaskStatusChange ?? true,
+      notifyOnTaskDueReminder: prefs.notifyOnTaskDueReminder ?? true,
       createdAt: now,
       updatedAt: now,
     })

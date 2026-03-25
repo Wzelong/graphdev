@@ -14,6 +14,9 @@ export const userSettings = sqliteTable("user_settings", {
   notifyOnTaskStatusChange: integer("notify_on_task_status_change", { mode: "boolean" })
     .notNull()
     .default(true),
+  notifyOnTaskDueReminder: integer("notify_on_task_due_reminder", { mode: "boolean" })
+    .notNull()
+    .default(true),
   createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
   updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
 })
