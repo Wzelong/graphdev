@@ -2,6 +2,7 @@ export type NotificationType =
   | "task_assigned"
   | "task_commented"
   | "task_status_changed"
+  | "task_due_reminder"
 
 export interface NotificationInfo {
   id: string
