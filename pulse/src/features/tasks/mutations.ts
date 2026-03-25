@@ -13,7 +13,8 @@ export async function createTask(
   priority: TaskPriority,
   assigneeUserId: string | undefined,
   position: number,
-  createdBy: string
+  createdBy: string,
+  dueDate: Date | undefined
 ) {
   const now = new Date()
   const id = nanoid()
@@ -30,6 +31,7 @@ export async function createTask(
     createdBy,
     createdAt: now,
     updatedAt: now,
+    dueDate: dueDate ?? null,
   })
   return id
 }
@@ -42,6 +44,7 @@ export async function updateTask(
     status?: string
     priority?: string
     assigneeUserId?: string | null
+    dueDate?: Date | null
   }
 ) {
   await db

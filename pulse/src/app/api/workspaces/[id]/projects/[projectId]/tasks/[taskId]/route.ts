@@ -49,6 +49,7 @@ export async function PATCH(
     if (parsed.data.priority !== undefined) updates.priority = parsed.data.priority
     if (parsed.data.assigneeUserId !== undefined) updates.assigneeUserId = parsed.data.assigneeUserId
     if (parsed.data.status !== undefined) updates.status = parsed.data.status
+    if (parsed.data.dueDate !== undefined) updates.dueDate = parsed.data.dueDate ? new Date(parsed.data.dueDate) : null
 
     await updateTask(taskId, updates)
 

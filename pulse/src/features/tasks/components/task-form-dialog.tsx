@@ -56,6 +56,7 @@ export function TaskFormDialog({
   const [priority, setPriority] = useState<TaskPriority>(task?.priority ?? "medium")
   const [status, setStatus] = useState<TaskStatus>(task?.status ?? defaultStatus)
   const [assigneeUserId, setAssigneeUserId] = useState(task?.assigneeUserId ?? "__unassigned")
+  const [dueDate, setDueDate] = useState(task?.dueDate ? new Date(task.dueDate).toISOString().slice(0, 16) : "")
   const [saving, setSaving] = useState(false)
 
   const resolvedAssignee = assigneeUserId === "__unassigned" ? null : assigneeUserId
@@ -67,6 +68,7 @@ export function TaskFormDialog({
       setPriority("medium")
       setStatus(defaultStatus)
       setAssigneeUserId("__unassigned")
+      setDueDate("")
     }
   }
 
@@ -80,6 +82,8 @@ export function TaskFormDialog({
         ? `/api/workspaces/${workspaceId}/projects/${projectId}/tasks/${task.id}`
         : `/api/workspaces/${workspaceId}/projects/${projectId}/tasks`
 
+      const parsedDueDate = dueDate ? new Date(dueDate).toISOString() : undefined
+
       const body = isEdit
         ? {
             title: title.trim(),
@@ -87,6 +91,7 @@ export function TaskFormDialog({
             priority,
             status,
             assigneeUserId: resolvedAssignee,
+            dueDate: parsedDueDate ?? null,
           }
         : {
             title: title.trim(),
@@ -94,6 +99,7 @@ export function TaskFormDialog({
             priority,
             status,
             assigneeUserId: resolvedAssignee || undefined,
+            dueDate: parsedDueDate,
           }
 
       const res = await fetch(url, {
@@ -132,6 +138,7 @@ export function TaskFormDialog({
           setPriority(task.priority)
           setStatus(task.status)
           setAssigneeUserId(task.assigneeUserId ?? "__unassigned")
+          setDueDate(task.dueDate ? new Date(task.dueDate).toISOString().slice(0, 16) : "")
         }
       }}
     >
@@ -204,6 +211,17 @@ export function TaskFormDialog({
                 </SelectContent>
               </Select>
             </div>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="task-due-date">Due date</Label>
+            <Input
+              id="task-due-date"
+              type="datetime-local"
+              value={dueDate}
+              onChange={(e) => setDueDate(e.target.value)}
+              className="h-8 text-sm"
+              disabled={saving}
+            />
           </div>
           <div className="space-y-2">
             <Label>Assignee</Label>

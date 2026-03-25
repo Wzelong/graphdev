@@ -25,6 +25,7 @@ export const tasks = sqliteTable(
       .references(() => users.id),
     createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
     updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+    dueDate: integer("due_date", { mode: "timestamp" }),
   },
   (table) => [
     index("tasks_project_status_idx").on(table.projectId, table.status),

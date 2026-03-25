@@ -9,6 +9,7 @@ export const createTaskSchema = z.object({
   priority: z.enum(taskPriorities).default("medium"),
   assigneeUserId: z.string().optional(),
   status: z.enum(taskStatuses).default("todo"),
+  dueDate: z.string().datetime().optional(),
 })
 
 export const updateTaskSchema = z.object({
@@ -17,6 +18,7 @@ export const updateTaskSchema = z.object({
   priority: z.enum(taskPriorities).optional(),
   assigneeUserId: z.string().nullable().optional(),
   status: z.enum(taskStatuses).optional(),
+  dueDate: z.string().datetime().nullable().optional(),
 })
 
 export const moveTaskSchema = z.object({

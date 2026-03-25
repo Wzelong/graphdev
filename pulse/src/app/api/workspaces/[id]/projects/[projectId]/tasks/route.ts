@@ -68,7 +68,7 @@ export async function POST(
       return NextResponse.json({ error: "Invalid input" }, { status: 400 })
     }
 
-    const { title, description, priority, assigneeUserId, status } = parsed.data
+    const { title, description, priority, assigneeUserId, status, dueDate } = parsed.data
     const maxPos = await getMaxPosition(projectId, status)
     const position = maxPos + 1000
 
@@ -81,7 +81,8 @@ export async function POST(
       priority,
       assigneeUserId,
       position,
-      user.id
+      user.id,
+      dueDate ? new Date(dueDate) : undefined
     )
 
     const created = await getTaskById(taskId)

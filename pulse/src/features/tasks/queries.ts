@@ -21,6 +21,7 @@ export async function getTasksByProject(projectId: string): Promise<TaskInfo[]> 
       createdBy: tasks.createdBy,
       createdAt: tasks.createdAt,
       updatedAt: tasks.updatedAt,
+      dueDate: tasks.dueDate,
     })
     .from(tasks)
     .leftJoin(users, eq(tasks.assigneeUserId, users.id))
@@ -42,6 +43,7 @@ export async function getTasksByProject(projectId: string): Promise<TaskInfo[]> 
     createdBy: r.createdBy,
     createdAt: r.createdAt,
     updatedAt: r.updatedAt,
+    dueDate: r.dueDate ?? null,
   }))
 }
 
@@ -62,6 +64,7 @@ export async function getTaskById(id: string) {
       createdBy: tasks.createdBy,
       createdAt: tasks.createdAt,
       updatedAt: tasks.updatedAt,
+      dueDate: tasks.dueDate,
     })
     .from(tasks)
     .leftJoin(users, eq(tasks.assigneeUserId, users.id))
@@ -84,6 +87,7 @@ export async function getTaskById(id: string) {
     createdBy: r.createdBy,
     createdAt: r.createdAt,
     updatedAt: r.updatedAt,
+    dueDate: r.dueDate ?? null,
   }
 }
 

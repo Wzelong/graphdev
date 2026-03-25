@@ -7,6 +7,7 @@ import { ChevronDown } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { formatRelativeTime } from "@/lib/format-relative-time"
 import { taskPriorityConfig } from "../task-priority"
+import { getTaskRiskLevel } from "../risk"
 import type { TaskInfo } from "../types"
 
 interface TaskCardProps {
@@ -35,6 +36,7 @@ export function TaskCard({ task, isOverlay, readonly, onClick }: TaskCardProps) 
 
   const pc = taskPriorityConfig[task.priority]
   const hasDescription = !!task.description?.trim()
+  const riskLevel = getTaskRiskLevel(task)
 
 
   return (
@@ -88,11 +90,19 @@ export function TaskCard({ task, isOverlay, readonly, onClick }: TaskCardProps) 
         )}
       </div>
 
-      {/* Bottom row: priority + assignee */}
+      {/* Bottom row: priority + risk + assignee */}
       <div className="flex items-center justify-between mt-2">
-        <Badge variant={pc.variant}>
-          {pc.label}
-        </Badge>
+        <div className="flex items-center gap-1.5">
+          <Badge variant={pc.variant}>
+            {pc.label}
+          </Badge>
+          {riskLevel === "overdue" && (
+            <Badge variant="destructive" className="text-[10px]">Overdue</Badge>
+          )}
+          {riskLevel === "due_soon" && (
+            <Badge variant="outline" className="text-[10px] border-yellow-500/50 text-yellow-600 dark:text-yellow-500">Due soon</Badge>
+          )}
+        </div>
         {task.assigneeUsername && (
           <span className="text-xs text-muted-foreground truncate max-w-[120px]">
             {task.assigneeDisplayName || task.assigneeUsername}

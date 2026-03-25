@@ -17,4 +17,5 @@ export interface TaskInfo {
   createdBy: string
   createdAt: Date
   updatedAt: Date
+  dueDate: Date | null
 }
