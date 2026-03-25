@@ -36,7 +36,10 @@ def _git(repo_dir: str, *args: str) -> str:
 
 def _diff_branches(repo_dir: str, source: str, target: str) -> list[ChangedFile]:
     _git(repo_dir, "fetch", "origin")
-    diff_lines = _git(repo_dir, "diff", "--name-status", f"origin/{target}...origin/{source}").splitlines()
+    try:
+        diff_lines = _git(repo_dir, "diff", "--name-status", f"origin/{target}...origin/{source}").splitlines()
+    except RuntimeError:
+        diff_lines = _git(repo_dir, "diff", "--name-status", f"origin/{target}..origin/{source}").splitlines()
 
     changed: list[ChangedFile] = []
     for line in diff_lines:

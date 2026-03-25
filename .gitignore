@@ -48,11 +48,12 @@ next-env.d.ts
 *.db-shm
 *.db-wal
 
-# generated data (vectors, reducers, logs, repos)
+# generated data (vectors, reducers, logs, repos, costs)
 graphdev/backend/data/logs/
 graphdev/backend/data/repos/
 graphdev/backend/data/vectors_*
 graphdev/backend/data/reducer_*
+graphdev/backend/data/costs.json
 graphdev/backend/app/data/
 
 # pickle / numpy

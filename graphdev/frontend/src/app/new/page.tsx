@@ -11,7 +11,8 @@ import { apiFetch, getApiKey } from "@/lib/api"
 
 export default function NewRepoPage() {
   const [name, setName] = useState("pulse")
-  const [url, setUrl] = useState("https://gitlab.com/zelong1222/pulse.git")
+  const [url, setUrl] = useState("https://gitlab.com/gitlab-ai-hackathon/participants/35368827.git")
+  const [sourceRoot, setSourceRoot] = useState("pulse")
   const [loading, setLoading] = useState(false)
   const [complete, setComplete] = useState(false)
   const [repoId, setRepoId] = useState<string | null>(null)
@@ -28,7 +29,7 @@ export default function NewRepoPage() {
     try {
       const cloneRes = await apiFetch("/api/repos", {
         method: "POST",
-        body: JSON.stringify({ name: name.trim(), url: url.trim() }),
+        body: JSON.stringify({ name: name.trim(), url: url.trim(), source_root: sourceRoot.trim() || undefined }),
       })
 
       if (!cloneRes.ok) {
@@ -41,24 +42,13 @@ export default function NewRepoPage() {
       const repo = await cloneRes.json()
       setRepoId(repo.id)
 
-      const ingestRes = await apiFetch(`/api/repos/${repo.id}/ingest`, {
+      const syncRes = await apiFetch(`/api/repos/${repo.id}/sync`, {
         method: "POST",
       })
 
-      if (!ingestRes.ok) {
-        const data = await ingestRes.json()
-        toast.error(data.detail || "Failed to parse codebase")
-        setLoading(false)
-        return
-      }
-
-      const enrichRes = await apiFetch(`/api/repos/${repo.id}/enrich`, {
-        method: "POST",
-      })
-
-      if (!enrichRes.ok) {
-        const data = await enrichRes.json()
-        toast.error(data.detail || "Failed to enrich graph")
+      if (!syncRes.ok) {
+        const data = await syncRes.json()
+        toast.error(data.detail || "Failed to sync repository")
         setLoading(false)
         return
       }
@@ -129,6 +119,24 @@ export default function NewRepoPage() {
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
                 required
+                disabled={loading}
+                className="h-11"
+              />
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <label
+                htmlFor="source-root"
+                className="text-xs font-medium text-muted-foreground"
+              >
+                Source root (optional)
+              </label>
+              <Input
+                id="source-root"
+                type="text"
+                placeholder="e.g. src or packages/app"
+                value={sourceRoot}
+                onChange={(e) => setSourceRoot(e.target.value)}
                 disabled={loading}
                 className="h-11"
               />

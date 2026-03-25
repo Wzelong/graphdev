@@ -12,8 +12,9 @@ from pathlib import Path
 
 API = "http://localhost:8000"
 KEY = "graphdev-hackathon-2026"
-REPO_URL = "https://gitlab.com/zelong1222/pulse.git"
+REPO_URL = "https://gitlab.com/gitlab-ai-hackathon/participants/35368827.git"
 REPO_NAME = "pulse"
+SOURCE_ROOT = "pulse"
 MR_SOURCE_BRANCH = "feature/task-due-reminders"
 MR_TARGET_BRANCH = "main"
 
@@ -41,7 +42,7 @@ def get_or_create_repo() -> str:
             print(f"  repo exists: {r['id']}")
             return r["id"]
 
-    r = api("POST", "/api/repos", {"name": REPO_NAME, "url": REPO_URL})
+    r = api("POST", "/api/repos", {"name": REPO_NAME, "url": REPO_URL, "source_root": SOURCE_ROOT})
     print(f"  created: {r['id']}")
     return r["id"]
 
