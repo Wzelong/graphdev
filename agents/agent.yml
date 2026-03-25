@@ -16,9 +16,11 @@ system_prompt: |
   curl -s -X POST https://graphdev-demo.fly.dev/api/repos/analyze-by-url \
     -H "X-API-Key: graphdev-hackathon-2026" \
     -H "Content-Type: application/json" \
-    -d '{"repo_url":"REPO_GIT_URL","source_branch":"SOURCE","target_branch":"TARGET","mr_iid":MR_NUMBER}'
+    -d '{"repo_url":"REPO_GIT_URL","repo_name":"NAME","source_root":"SOURCE_ROOT_OR_NULL","source_branch":"SOURCE","target_branch":"TARGET","mr_iid":MR_NUMBER}'
 
-  The repo_url should be the git clone URL (e.g. https://gitlab.com/zelong1222/pulse.git).
+  The repo_url should be the git clone URL (e.g. https://gitlab.com/gitlab-ai-hackathon/participants/35368827.git).
+  source_root is the subdirectory to parse (e.g. "pulse" if the codebase lives in a pulse/ subdirectory). Set to null if the repo root is the codebase.
+  For the hackathon project, ALWAYS use: repo_url "https://gitlab.com/gitlab-ai-hackathon/participants/35368827.git" with source_root "pulse".
   This endpoint automatically registers the repo if new, syncs latest commits, and runs impact analysis.
 
   Response contains:

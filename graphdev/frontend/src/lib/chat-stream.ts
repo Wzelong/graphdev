@@ -15,9 +15,14 @@ export async function streamChat(
   callbacks: StreamCallbacks,
   snapshotId?: string | null,
 ) {
-  const res = await fetch(`/api/repos/${repoId}/chat`, {
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? ""
+  const key = typeof window !== "undefined" ? localStorage.getItem("graphdev-api-key") : null
+  const headers: Record<string, string> = { "Content-Type": "application/json" }
+  if (key) headers["X-API-Key"] = key
+
+  const res = await fetch(`${apiUrl}/api/repos/${repoId}/chat`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers,
     body: JSON.stringify({ message, history, snapshot_id: snapshotId ?? undefined }),
   })
 

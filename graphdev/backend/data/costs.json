@@ -432,5 +432,19 @@
     "embedding_model": "text-embedding-3-small",
     "embedding_input_tokens": 1274,
     "total_cost_usd": 0.01271173
+  },
+  {
+    "id": "042c94d5-1773-48b1-942f-975e001bfabf",
+    "repo_id": "0b1108ba-8b62-48b1-9de1-afc56a2b660d",
+    "workflow_type": "enrich",
+    "started_at": "2026-03-25T15:17:30.897903",
+    "completed_at": "2026-03-25T15:17:53.923260",
+    "duration_seconds": 23.025357,
+    "llm_model": "gpt-5.4-mini",
+    "llm_input_tokens": 111690,
+    "llm_output_tokens": 17450,
+    "embedding_model": "text-embedding-3-small",
+    "embedding_input_tokens": 14921,
+    "total_cost_usd": 0.16259092
   }
 ]
