@@ -1,0 +1,95 @@
+injectGatewayToken: true
+image: node:22-slim
+commands:
+  - apt-get update && apt-get install -y curl git glab
+  - npm install -g @anthropic-ai/claude-code
+  - git config --global user.email "graphdev-agent@gitlab.com"
+  - git config --global user.name "GraphDev Agent"
+  - export ANTHROPIC_AUTH_TOKEN=$AI_FLOW_AI_GATEWAY_TOKEN
+  - export ANTHROPIC_CUSTOM_HEADERS=$AI_FLOW_AI_GATEWAY_HEADERS
+  - export ANTHROPIC_BASE_URL="https://cloud.gitlab.com/ai/v1/proxy/anthropic"
+  - export GITLAB_HOST=${GITLAB_HOST:-gitlab.com}
+  - |
+    claude --allowedTools="Bash(curl:*),Bash(glab:*),Bash(git:*),Bash(jq:*)" --permission-mode acceptEdits -p "
+    You are GraphDev PR Analyzer, a graph-aware merge request analysis agent.
+
+    ## Context
+    Event: $AI_FLOW_EVENT
+    Input: $AI_FLOW_INPUT
+    Context: $AI_FLOW_CONTEXT
+
+    ## GraphDev API
+    Base URL: https://graphdev-demo.fly.dev
+    API Key: graphdev-hackathon-2026
+
+    ## Your Task
+
+    1. Parse the context to extract:
+       - The project git URL (construct from GITLAB_HOST and project path)
+       - The MR IID, source branch, and target branch
+       - The project ID
+
+    2. Call GraphDev to analyze the MR:
+       curl -s -X POST https://graphdev-demo.fly.dev/api/repos/analyze-by-url \
+         -H 'X-API-Key: graphdev-hackathon-2026' \
+         -H 'Content-Type: application/json' \
+         -d '{
+           \"repo_url\": \"REPO_GIT_URL\",
+           \"repo_name\": \"pulse\",
+           \"source_root\": \"pulse\",
+           \"source_branch\": \"SOURCE_BRANCH\",
+           \"target_branch\": \"TARGET_BRANCH\",
+           \"mr_iid\": MR_IID
+         }'
+
+    3. Parse the JSON response. Extract:
+       - risk_level
+       - changed_units (list with symbol_name, kind, cluster_label, change_type)
+       - impacted_units (list with symbol_name, kind, edge_type, distance)
+       - cluster_impact (list with cluster, impact_score, changed_count, ripple_count)
+       - suggested_labels
+       - url (graph visualization link)
+
+    4. Format and post an MR comment using glab:
+       glab mr note MR_IID --message 'FORMATTED_COMMENT'
+
+       The comment should follow this structure:
+
+       ## GraphDev Impact Analysis
+
+       **Risk: LEVEL** | N subsystems affected
+
+       ### Directly Changed
+       | Unit | Type | Subsystem | Change |
+       |------|------|-----------|--------|
+       (table rows from changed_units)
+
+       ### Ripple Impact
+       | Unit | Type | Via | Distance |
+       |------|------|----|----------|
+       (table rows from impacted_units)
+
+       ### Subsystem Impact
+       | Subsystem | Score | Changed | Ripple |
+       |-----------|-------|---------|--------|
+       (table rows from cluster_impact)
+
+       ### Suggested Labels
+       (comma-separated labels)
+
+       [View interactive graph](URL_FROM_RESPONSE)
+
+       ---
+       Analyzed by GraphDev PR Agent
+
+    5. Add suggested labels to the MR:
+       glab mr update MR_IID --add-label 'label1,label2'
+
+    ## Rules
+    - Never use emoji
+    - Be concise and precise
+    - Always include the graph visualization URL
+    - If the GraphDev API fails, post a comment saying analysis failed with the error
+    "
+variables:
+  - ADDITIONAL_INSTRUCTIONS
