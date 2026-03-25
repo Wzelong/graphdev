@@ -6,10 +6,12 @@ import { getTaskCountsByProjects } from "@/features/tasks/queries"
 import {
   getMyOpenTasks,
   getRecentWorkspaceActivity,
+  getAtRiskSummary,
 } from "@/features/dashboard/queries"
 import { ProjectsOverview } from "@/features/dashboard/components/projects-overview"
 import { MyTasksList } from "@/features/dashboard/components/my-tasks-list"
 import { RecentActivityList } from "@/features/dashboard/components/recent-activity-list"
+import { RiskSummary } from "@/features/dashboard/components/risk-summary"
 import type { ProjectInfo } from "@/features/projects/types"
 
 export default async function DashboardPage({
@@ -24,10 +26,11 @@ export default async function DashboardPage({
   ])
   if (!workspace) notFound()
 
-  const [projects, myTasks, activity] = await Promise.all([
+  const [projects, myTasks, activity, riskSummary] = await Promise.all([
     getProjectsByWorkspace(workspace.id),
     getMyOpenTasks(workspace.id, user.id),
     getRecentWorkspaceActivity(workspace.id),
+    getAtRiskSummary(workspace.id, user.id),
   ])
 
   const taskCounts = await getTaskCountsByProjects(projects.map((p) => p.id))
@@ -50,6 +53,8 @@ export default async function DashboardPage({
       <h1 className="text-lg font-semibold tracking-tight mb-4">Dashboard</h1>
 
       <div className="space-y-8">
+        <RiskSummary summary={riskSummary} />
+
         <section>
           <SectionHeader title="My Tasks" count={myTasks.length} />
           <MyTasksList tasks={myTasks} workspaceSlug={slug} />

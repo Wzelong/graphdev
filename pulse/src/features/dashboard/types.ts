@@ -7,6 +7,12 @@ export interface MyOpenTask {
   projectName: string
   projectSlug: string
   createdAt: Date
+  dueDate: Date | null
+}
+
+export interface AtRiskSummary {
+  overdueCount: number
+  dueSoonCount: number
 }
 
 export interface WorkspaceActivityEvent {
