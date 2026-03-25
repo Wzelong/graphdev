@@ -446,5 +446,47 @@
     "embedding_model": "text-embedding-3-small",
     "embedding_input_tokens": 14921,
     "total_cost_usd": 0.16259092
+  },
+  {
+    "id": "f0d1af81-38ff-4c08-9dd4-6367fdc78c30",
+    "repo_id": "6c645e84-4c1e-496b-89f0-95a81a6016cc",
+    "workflow_type": "enrich",
+    "started_at": "2026-03-25T16:41:28.247417",
+    "completed_at": "2026-03-25T16:41:39.470938",
+    "duration_seconds": 11.223521,
+    "llm_model": "gpt-5.4-mini",
+    "llm_input_tokens": 71858,
+    "llm_output_tokens": 11833,
+    "embedding_model": "text-embedding-3-small",
+    "embedding_input_tokens": 14921,
+    "total_cost_usd": 0.10744042000000001
+  },
+  {
+    "id": "e6e98265-3350-4ced-88e8-a9a376d9ef3f",
+    "repo_id": "6c645e84-4c1e-496b-89f0-95a81a6016cc",
+    "workflow_type": "analyze_mr",
+    "started_at": "2026-03-25T16:41:40.673635",
+    "completed_at": "2026-03-25T16:41:45.792628",
+    "duration_seconds": 5.118993,
+    "llm_model": "gpt-5.4-mini",
+    "llm_input_tokens": 10884,
+    "llm_output_tokens": 2206,
+    "embedding_model": "text-embedding-3-small",
+    "embedding_input_tokens": 1886,
+    "total_cost_usd": 0.018127720000000003
+  },
+  {
+    "id": "02b011a3-cf7b-4ec5-8358-0b6071a408cf",
+    "repo_id": "0b1108ba-8b62-48b1-9de1-afc56a2b660d",
+    "workflow_type": "analyze_mr",
+    "started_at": "2026-03-25T16:43:31.382152",
+    "completed_at": "2026-03-25T16:43:39.138715",
+    "duration_seconds": 7.756563,
+    "llm_model": "gpt-5.4-mini",
+    "llm_input_tokens": 8118,
+    "llm_output_tokens": 1634,
+    "embedding_model": "text-embedding-3-small",
+    "embedding_input_tokens": 1445,
+    "total_cost_usd": 0.0134704
   }
 ]
