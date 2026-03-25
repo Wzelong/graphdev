@@ -8,12 +8,14 @@ from app.schemas.common import EdgeType
 class RepoCreate(BaseModel):
     name: str
     url: str
+    source_root: str | None = None
 
 
 class RepoOut(BaseModel):
     id: str
     name: str
     remote_url: str | None
+    source_root: str | None = None
     welcome_message: str | None = None
 
 
@@ -245,6 +247,7 @@ class MRAnalysisResponse(BaseModel):
 class AnalyzeByURLRequest(BaseModel):
     repo_url: str
     repo_name: str = ""
+    source_root: str | None = None
     source_branch: str
     target_branch: str = "main"
     mr_iid: int | None = None

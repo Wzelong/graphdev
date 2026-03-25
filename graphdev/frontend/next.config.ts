@@ -16,7 +16,7 @@ const nextConfig: NextConfig = {
     keepAlive: true,
   },
   experimental: {
-    proxyTimeout: 180000,
+    proxyTimeout: 600000,
   },
 };
 
