@@ -56,6 +56,7 @@ export default async function ProjectDetailPage({
     createdBy: t.createdBy,
     createdAt: t.createdAt,
     updatedAt: t.updatedAt,
+    dueDate: t.dueDate ?? null,
   }))
 
   return (
