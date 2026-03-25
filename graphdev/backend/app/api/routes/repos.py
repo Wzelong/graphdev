@@ -34,10 +34,16 @@ def _repo_dir(repo_id: str) -> Path:
     return REPOS_DIR / repo_id
 
 
+def _parse_root(repo_dir: Path, source_root: str | None) -> str:
+    if source_root:
+        return str(repo_dir / source_root)
+    return str(repo_dir)
+
+
 @router.get("", response_model=list[RepoOut])
 def list_repos(session: Session = Depends(get_session)):
     repos = session.exec(select(Repo)).all()
-    return [RepoOut(id=r.id, name=r.name, remote_url=r.remote_url, welcome_message=r.welcome_message) for r in repos]
+    return [RepoOut(id=r.id, name=r.name, remote_url=r.remote_url, source_root=r.source_root, welcome_message=r.welcome_message) for r in repos]
 
 
 def _git(repo_dir: Path, *args: str) -> str:
@@ -56,7 +62,7 @@ def create_repo(body: RepoCreate, session: Session = Depends(get_session), _: No
     existing = session.exec(select(Repo).where(Repo.remote_url == body.url)).first()
     if existing:
         raise HTTPException(409, "Repository already exists")
-    repo = Repo(name=body.name, remote_url=body.url)
+    repo = Repo(name=body.name, remote_url=body.url, source_root=body.source_root)
     dest = _repo_dir(repo.id)
     dest.parent.mkdir(parents=True, exist_ok=True)
     subprocess.run(
@@ -68,7 +74,7 @@ def create_repo(body: RepoCreate, session: Session = Depends(get_session), _: No
     session.add(repo)
     session.commit()
     session.refresh(repo)
-    return RepoOut(id=repo.id, name=repo.name, remote_url=repo.remote_url, welcome_message=repo.welcome_message)
+    return RepoOut(id=repo.id, name=repo.name, remote_url=repo.remote_url, source_root=repo.source_root, welcome_message=repo.welcome_message)
 
 
 def _ingest_branch(
@@ -77,6 +83,7 @@ def _ingest_branch(
     branch: str,
     existing_shas: set[str],
     session: Session,
+    source_root: str | None = None,
 ) -> tuple[int, str | None]:
     try:
         _git(repo_dir, "checkout", branch, "--quiet")
@@ -96,10 +103,12 @@ def _ingest_branch(
     log_args = ["log", "--reverse", "--format=%H", branch]
     if latest:
         log_args.append(f"--after={latest.created_at.isoformat()}")
-        shas = _git(repo_dir, *log_args).splitlines()
+    if source_root:
+        log_args += ["--", source_root]
+    shas = _git(repo_dir, *log_args).splitlines()
+    if latest:
         shas = [s for s in shas if s and s != latest.commit_sha and s not in existing_shas]
     else:
-        shas = _git(repo_dir, *log_args).splitlines()
         shas = [s for s in shas if s and s not in existing_shas]
 
     if not shas:
@@ -147,7 +156,7 @@ def _ingest_branch(
         commit_time_str = _git(repo_dir, "log", "-1", "--format=%aI", sha)
         commit_time = datetime.fromisoformat(commit_time_str).astimezone(timezone.utc)
 
-        parsed_units, parsed_edges = parse_project(str(repo_dir))
+        parsed_units, parsed_edges = parse_project(_parse_root(repo_dir, source_root))
 
         new_qualnames: dict[str, str] = {}
         for pu in parsed_units:
@@ -270,7 +279,7 @@ def ingest_repo(repo_id: str, session: Session = Depends(get_session), _: None =
     last_id = None
 
     for branch in branches:
-        created, snap_id = _ingest_branch(repo_id, repo_dir, branch, existing_shas, session)
+        created, snap_id = _ingest_branch(repo_id, repo_dir, branch, existing_shas, session, source_root=repo.source_root)
         total_created += created
         if snap_id:
             last_id = snap_id
@@ -303,7 +312,7 @@ async def sync_repo(repo_id: str, session: Session = Depends(get_session), _: No
     if not repo_dir.exists():
         raise HTTPException(400, "Repo directory missing")
 
-    return await _sync_repo_internal(repo_id, repo_dir, session)
+    return await _sync_repo_internal(repo_id, repo_dir, session, source_root=repo.source_root)
 
 
 @router.get("/{repo_id}/costs")
@@ -319,14 +328,14 @@ def get_costs(repo_id: str, session: Session = Depends(get_session)):
     return costs
 
 
-def _find_or_create_repo(repo_url: str, repo_name: str, session: Session) -> Repo:
+def _find_or_create_repo(repo_url: str, repo_name: str, session: Session, source_root: str | None = None) -> Repo:
     normalized = repo_url.rstrip("/")
     repo = session.exec(select(Repo).where(Repo.remote_url == normalized)).first()
     if repo:
         return repo
 
     name = repo_name or normalized.split("/")[-1].replace(".git", "")
-    repo = Repo(name=name, remote_url=normalized)
+    repo = Repo(name=name, remote_url=normalized, source_root=source_root)
     dest = _repo_dir(repo.id)
     dest.parent.mkdir(parents=True, exist_ok=True)
     subprocess.run(
@@ -339,7 +348,7 @@ def _find_or_create_repo(repo_url: str, repo_name: str, session: Session) -> Rep
     return repo
 
 
-async def _sync_repo_internal(repo_id: str, repo_dir: Path, session: Session) -> SyncResult:
+async def _sync_repo_internal(repo_id: str, repo_dir: Path, session: Session, source_root: str | None = None) -> SyncResult:
     from app.services.enrichment import enrich_repo
 
     try:
@@ -364,7 +373,7 @@ async def _sync_repo_internal(repo_id: str, repo_dir: Path, session: Session) ->
     total_created = 0
     synced_branches: list[str] = []
     for branch in branches:
-        created, _ = _ingest_branch(repo_id, repo_dir, branch, existing_shas, session)
+        created, _ = _ingest_branch(repo_id, repo_dir, branch, existing_shas, session, source_root=source_root)
         total_created += created
         if created > 0:
             synced_branches.append(branch)
@@ -415,10 +424,10 @@ async def analyze_by_url(
     from app.services.cost import persist_tracker, start_tracker
     from app.api.routes.analysis import _diff_branches
 
-    repo = _find_or_create_repo(body.repo_url, body.repo_name, session)
+    repo = _find_or_create_repo(body.repo_url, body.repo_name, session, source_root=body.source_root)
     repo_dir = _repo_dir(repo.id)
 
-    await _sync_repo_internal(repo.id, repo_dir, session)
+    await _sync_repo_internal(repo.id, repo_dir, session, source_root=repo.source_root)
 
     snapshot = session.exec(
         select(ProjectGraphSnapshot)
@@ -429,6 +438,7 @@ async def analyze_by_url(
         raise HTTPException(400, f"No snapshots for branch '{body.target_branch}' after sync")
 
     repo_root = str(repo_dir)
+    parse_root = _parse_root(repo_dir, repo.source_root)
     changed_files = _diff_branches(repo_root, body.source_branch, body.target_branch, source_root=repo.source_root)
     if not changed_files:
         raise HTTPException(400, "No changed .ts/.tsx files between branches")
@@ -441,7 +451,7 @@ async def analyze_by_url(
     )
 
     tracker = start_tracker("analyze_mr", repo.id)
-    report = await analyze_mr(snapshot, mr_request, repo_root, session)
+    report = await analyze_mr(snapshot, mr_request, parse_root, session)
     persist_tracker(tracker, session)
 
     mr = MergeRequestAnalysis(
@@ -484,4 +494,4 @@ async def sync_by_url(
     if not repo_dir.exists():
         raise HTTPException(400, "Repo directory missing")
 
-    return await _sync_repo_internal(repo.id, repo_dir, session)
+    return await _sync_repo_internal(repo.id, repo_dir, session, source_root=repo.source_root)
