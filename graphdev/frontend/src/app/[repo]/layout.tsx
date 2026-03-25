@@ -18,7 +18,7 @@ export default async function RepoLayout({
 
   let repos: RepoOut[] = []
   try {
-    const res = await fetch("http://localhost:8000/api/repos", {
+    const res = await fetch(`${process.env.API_URL ?? "http://localhost:8000"}/api/repos`, {
       cache: "no-store",
     })
     if (res.ok) {

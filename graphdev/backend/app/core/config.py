@@ -10,5 +10,7 @@ load_dotenv(_backend_dir / ".env")
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
 GRAPHDEV_API_SECRET = os.getenv("GRAPHDEV_API_SECRET", "")
 ENV = os.getenv("ENV", "dev")
-DATA_DIR = _backend_dir / "data"
+DATA_DIR = Path(os.getenv("DATA_DIR", str(_backend_dir / "data")))
 REPOS_DIR = Path(os.getenv("REPOS_DIR", str(DATA_DIR / "repos")))
+DB_PATH = Path(os.getenv("DB_PATH", str(_backend_dir / "graphdev.db")))
+FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:3000")

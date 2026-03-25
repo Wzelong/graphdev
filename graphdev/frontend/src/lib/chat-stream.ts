@@ -15,7 +15,7 @@ export async function streamChat(
   callbacks: StreamCallbacks,
   snapshotId?: string | null,
 ) {
-  const res = await fetch(`http://localhost:8000/api/repos/${repoId}/chat`, {
+  const res = await fetch(`/api/repos/${repoId}/chat`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ message, history, snapshot_id: snapshotId ?? undefined }),

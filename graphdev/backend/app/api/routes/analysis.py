@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlmodel import Session, select
 
 from app.core.auth import require_api_key
-from app.core.config import REPOS_DIR
+from app.core.config import FRONTEND_URL, REPOS_DIR
 from app.core.database import get_session
 from app.models import MergeRequestAnalysis, ProjectGraphSnapshot, Repo
 from app.schemas.api import (
@@ -114,7 +114,7 @@ async def analyze_merge_request(
         target_branch=mr.target_branch,
         risk_level=mr.risk_level,
         status=mr.status,
-        url=f"http://localhost:3000/{repo_id}?mr={mr.id}",
+        url=f"{FRONTEND_URL}/{repo_id}?mr={mr.id}",
         report=report,
     )
 
@@ -160,6 +160,6 @@ def get_mr_analysis(repo_id: str, mr_id: str, session: Session = Depends(get_ses
         target_branch=mr.target_branch,
         risk_level=mr.risk_level,
         status=mr.status,
-        url=f"http://localhost:3000/{repo_id}?mr={mr.id}",
+        url=f"{FRONTEND_URL}/{repo_id}?mr={mr.id}",
         report=report,
     )

@@ -9,11 +9,20 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlmodel import Session, select
 
 from app.core.auth import require_api_key
-from app.core.config import REPOS_DIR
+from app.core.config import FRONTEND_URL, REPOS_DIR
 from app.core.database import get_session
 from app.models import CodeUnit, GraphEdge, ProjectGraphSnapshot, Repo, WorkflowCost
 from app.models import MergeRequestAnalysis
-from app.schemas.api import IngestResult, RepoCreate, RepoOut, SyncResult
+from app.schemas.api import (
+    AnalyzeByURLRequest,
+    AnalyzeMRRequest,
+    IngestResult,
+    MRAnalysisResponse,
+    RepoCreate,
+    RepoOut,
+    SyncByURLRequest,
+    SyncResult,
+)
 from app.services.parser import parse_project
 
 logger = logging.getLogger("graphdev.ingest")
@@ -286,8 +295,6 @@ async def enrich_repo_endpoint(repo_id: str, session: Session = Depends(get_sess
 
 @router.post("/{repo_id}/sync", response_model=SyncResult)
 async def sync_repo(repo_id: str, session: Session = Depends(get_session), _: None = Depends(require_api_key)):
-    from app.services.enrichment import enrich_repo
-
     repo = session.get(Repo, repo_id)
     if not repo:
         raise HTTPException(404, "Repo not found")
@@ -295,6 +302,45 @@ async def sync_repo(repo_id: str, session: Session = Depends(get_session), _: No
     repo_dir = _repo_dir(repo_id)
     if not repo_dir.exists():
         raise HTTPException(400, "Repo directory missing")
+
+    return await _sync_repo_internal(repo_id, repo_dir, session)
+
+
+@router.get("/{repo_id}/costs")
+def get_costs(repo_id: str, session: Session = Depends(get_session)):
+    repo = session.get(Repo, repo_id)
+    if not repo:
+        raise HTTPException(404, "Repo not found")
+    costs = session.exec(
+        select(WorkflowCost)
+        .where(WorkflowCost.repo_id == repo_id)
+        .order_by(WorkflowCost.started_at.desc())
+    ).all()
+    return costs
+
+
+def _find_or_create_repo(repo_url: str, repo_name: str, session: Session) -> Repo:
+    normalized = repo_url.rstrip("/")
+    repo = session.exec(select(Repo).where(Repo.remote_url == normalized)).first()
+    if repo:
+        return repo
+
+    name = repo_name or normalized.split("/")[-1].replace(".git", "")
+    repo = Repo(name=name, remote_url=normalized)
+    dest = _repo_dir(repo.id)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    subprocess.run(
+        ["git", "clone", normalized, str(dest)],
+        check=True, capture_output=True, text=True,
+    )
+    session.add(repo)
+    session.commit()
+    session.refresh(repo)
+    return repo
+
+
+async def _sync_repo_internal(repo_id: str, repo_dir: Path, session: Session) -> SyncResult:
+    from app.services.enrichment import enrich_repo
 
     try:
         _git(repo_dir, "fetch", "origin", "--prune")
@@ -355,18 +401,87 @@ async def sync_repo(repo_id: str, session: Session = Depends(get_session), _: No
     return SyncResult(
         snapshots_created=total_created,
         branches_synced=synced_branches,
-        url=f"http://localhost:3000/{repo_id}",
+        url=f"{FRONTEND_URL}/{repo_id}",
     )
 
 
-@router.get("/{repo_id}/costs")
-def get_costs(repo_id: str, session: Session = Depends(get_session)):
-    repo = session.get(Repo, repo_id)
+@router.post("/analyze-by-url", response_model=MRAnalysisResponse)
+async def analyze_by_url(
+    body: AnalyzeByURLRequest,
+    session: Session = Depends(get_session),
+    _: None = Depends(require_api_key),
+):
+    from app.services.analysis.impact import analyze_mr
+    from app.services.cost import persist_tracker, start_tracker
+    from app.api.routes.analysis import _diff_branches
+
+    repo = _find_or_create_repo(body.repo_url, body.repo_name, session)
+    repo_dir = _repo_dir(repo.id)
+
+    await _sync_repo_internal(repo.id, repo_dir, session)
+
+    snapshot = session.exec(
+        select(ProjectGraphSnapshot)
+        .where(ProjectGraphSnapshot.repo_id == repo.id, ProjectGraphSnapshot.branch_name == body.target_branch)
+        .order_by(ProjectGraphSnapshot.created_at.desc())
+    ).first()
+    if not snapshot:
+        raise HTTPException(400, f"No snapshots for branch '{body.target_branch}' after sync")
+
+    repo_root = str(repo_dir)
+    changed_files = _diff_branches(repo_root, body.source_branch, body.target_branch)
+    if not changed_files:
+        raise HTTPException(400, "No changed .ts/.tsx files between branches")
+
+    mr_request = AnalyzeMRRequest(
+        mr_iid=body.mr_iid,
+        source_branch=body.source_branch,
+        target_branch=body.target_branch,
+        changed_files=changed_files,
+    )
+
+    tracker = start_tracker("analyze_mr", repo.id)
+    report = await analyze_mr(snapshot, mr_request, repo_root, session)
+    persist_tracker(tracker, session)
+
+    mr = MergeRequestAnalysis(
+        repo_id=repo.id,
+        mr_iid=body.mr_iid,
+        source_branch=body.source_branch,
+        target_branch=body.target_branch,
+        snapshot_id=snapshot.id,
+        risk_level=report.risk_level,
+        report_json=report.model_dump_json(),
+    )
+    session.add(mr)
+    session.commit()
+    session.refresh(mr)
+
+    return MRAnalysisResponse(
+        id=mr.id,
+        mr_iid=mr.mr_iid,
+        source_branch=mr.source_branch,
+        target_branch=mr.target_branch,
+        risk_level=mr.risk_level,
+        status=mr.status,
+        url=f"{FRONTEND_URL}/{repo.id}?mr={mr.id}",
+        report=report,
+    )
+
+
+@router.post("/sync-by-url", response_model=SyncResult)
+async def sync_by_url(
+    body: SyncByURLRequest,
+    session: Session = Depends(get_session),
+    _: None = Depends(require_api_key),
+):
+    normalized = body.repo_url.rstrip("/")
+    repo = session.exec(select(Repo).where(Repo.remote_url == normalized)).first()
     if not repo:
-        raise HTTPException(404, "Repo not found")
-    costs = session.exec(
-        select(WorkflowCost)
-        .where(WorkflowCost.repo_id == repo_id)
-        .order_by(WorkflowCost.started_at.desc())
-    ).all()
-    return costs
+        raise HTTPException(404, "Repo not found, use analyze-by-url first to register it")
+
+    repo_dir = _repo_dir(repo.id)
+    if not repo_dir.exists():
+        raise HTTPException(400, "Repo directory missing")
+
+    return await _sync_repo_internal(repo.id, repo_dir, session)

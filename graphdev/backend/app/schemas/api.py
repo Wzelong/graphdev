@@ -240,3 +240,15 @@ class MRAnalysisResponse(BaseModel):
     status: str
     url: str
     report: ImpactReport
+
+
+class AnalyzeByURLRequest(BaseModel):
+    repo_url: str
+    repo_name: str = ""
+    source_branch: str
+    target_branch: str = "main"
+    mr_iid: int | None = None
+
+
+class SyncByURLRequest(BaseModel):
+    repo_url: str
