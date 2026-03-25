@@ -34,7 +34,7 @@ def _git(repo_dir: str, *args: str) -> str:
     return result.stdout.strip()
 
 
-def _diff_branches(repo_dir: str, source: str, target: str) -> list[ChangedFile]:
+def _diff_branches(repo_dir: str, source: str, target: str, source_root: str | None = None) -> list[ChangedFile]:
     _git(repo_dir, "fetch", "origin")
     try:
         diff_lines = _git(repo_dir, "diff", "--name-status", f"origin/{target}...origin/{source}").splitlines()
@@ -48,6 +48,8 @@ def _diff_branches(repo_dir: str, source: str, target: str) -> list[ChangedFile]
             continue
         code, path = parts[0], parts[1]
         if not path.endswith((".ts", ".tsx")):
+            continue
+        if source_root and not path.startswith(source_root + "/"):
             continue
 
         status = "added" if code.startswith("A") else "deleted" if code.startswith("D") else "modified"
@@ -88,7 +90,7 @@ async def analyze_merge_request(
     if not body.changed_files and body.source_branch:
         if not repo_root:
             raise HTTPException(400, "Repo directory missing, cannot auto-diff")
-        body.changed_files = _diff_branches(repo_root, body.source_branch, body.target_branch)
+        body.changed_files = _diff_branches(repo_root, body.source_branch, body.target_branch, source_root=repo.source_root)
 
     if not body.changed_files:
         raise HTTPException(400, "No changed files provided and no source_branch to diff")

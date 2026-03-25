@@ -429,7 +429,7 @@ async def analyze_by_url(
         raise HTTPException(400, f"No snapshots for branch '{body.target_branch}' after sync")
 
     repo_root = str(repo_dir)
-    changed_files = _diff_branches(repo_root, body.source_branch, body.target_branch)
+    changed_files = _diff_branches(repo_root, body.source_branch, body.target_branch, source_root=repo.source_root)
     if not changed_files:
         raise HTTPException(400, "No changed .ts/.tsx files between branches")
 
