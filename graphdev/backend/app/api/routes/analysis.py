@@ -60,7 +60,8 @@ def _diff_branches(repo_dir: str, source: str, target: str, source_root: str | N
             except RuntimeError:
                 continue
 
-        changed.append(ChangedFile(path=path, content=content, status=status))
+        unit_path = path.removeprefix(f"{source_root}/") if source_root else path
+        changed.append(ChangedFile(path=unit_path, content=content, status=status))
 
     return changed
 
@@ -86,6 +87,7 @@ async def analyze_merge_request(
 
     repo_dir = REPOS_DIR / repo_id
     repo_root = str(repo_dir) if repo_dir.exists() else None
+    parse_root = str(repo_dir / repo.source_root) if repo_root and repo.source_root else repo_root
 
     if not body.changed_files and body.source_branch:
         if not repo_root:
@@ -96,7 +98,7 @@ async def analyze_merge_request(
         raise HTTPException(400, "No changed files provided and no source_branch to diff")
 
     tracker = start_tracker("analyze_mr", repo_id)
-    report = await analyze_mr(snapshot, body, repo_root, session)
+    report = await analyze_mr(snapshot, body, parse_root, session)
     persist_tracker(tracker, session)
 
     mr = MergeRequestAnalysis(
